@@ -408,12 +408,131 @@ _c("dense",
    "z = W·v + b, W ∈ ℝ<sup>3×18</sup>",
    ("softmax",))
 
+# ------------------------------------------------------------------ learning and attention
+_c("backprop",
+   "Geri yayılım (BPTT)",
+   "Ağ yanılınca hatanın suçu geriye doğru paylaştırılır: her ara değer, hataya ne kadar katkı yaptığını gösteren bir \"düzeltme sinyali\" alır. Ağırlıklar bu sinyale göre ayarlanır.",
+   "Kaybın her hücreye göre türevi zincir kuralıyla sondan başa doğru hesaplanır. Tekrarlayan ağlarda bu, zamanda geriye doğru yapılır (BPTT): ∂L/∂h<sub>t</sub>, hem o adımın çıktısından hem de bir sonraki adımdan gelen sinyalin toplamıdır. Mor çubuklar her adıma ulaşan sinyalin büyüklüğünü (norm) gösterir; başa doğru küçülüyorsa gradyan sönüyordur.",
+   "∂L/∂h<sub>t</sub> = W<sub>hy</sub><sup>T</sup>(p<sub>t</sub> − y<sub>t</sub>) + (∂h<sub>t+1</sub>/∂h<sub>t</sub>)<sup>T</sup> ∂L/∂h<sub>t+1</sub><br>W ← W − η · ∂L/∂W",
+   "Backpropagation (BPTT)",
+   "When the network is wrong, the blame is passed backwards: every intermediate value gets a \"correction signal\" saying how much it contributed to the error. The weights are adjusted along that signal.",
+   "The derivative of the loss with respect to every value is computed from the end to the start with the chain rule. In recurrent networks this runs backwards in time (BPTT): ∂L/∂h<sub>t</sub> is the sum of the signal from that step's output and the signal coming back from the next step. The violet bars show the size (norm) of the signal reaching each step; if they shrink towards the start, the gradient is vanishing.",
+   "∂L/∂h<sub>t</sub> = W<sub>hy</sub><sup>T</sup>(p<sub>t</sub> − y<sub>t</sub>) + (∂h<sub>t+1</sub>/∂h<sub>t</sub>)<sup>T</sup> ∂L/∂h<sub>t+1</sub><br>W ← W − η · ∂L/∂W",
+   ("vanishing_gradient", "loss", "training"))
+
+_c("training",
+   "Eğitim",
+   "Ağa aynı kelimeyi tekrar tekrar gösterip her seferinde ağırlıkları biraz düzeltmek. Kayıp eğrisi aşağı indikçe ağ öğreniyor demektir.",
+   "Her adımda kayıp hesaplanır, geri yayılımla tüm ağırlıkların gradyanı bulunur ve ağırlıklar gradyanın tersi yönünde küçük bir adım atar. neurz Adam yöntemini kullanır: her ağırlık için gradyanın hareketli ortalamasını ve büyüklüğünü tutarak adım boyunu kendisi ayarlar. Öğrenme oranı η çok büyükse kayıp zıplar, çok küçükse yavaş iner.",
+   "m ← β₁m + (1−β₁)g, v ← β₂v + (1−β₂)g²<br>W ← W − η · m̂ / (√v̂ + ε)",
+   "Training",
+   "Showing the network the same word again and again and nudging the weights a little each time. As the loss curve goes down, the network is learning.",
+   "Each step computes the loss, finds the gradient of every weight by backpropagation and moves the weights a small step against it. neurz uses Adam: it keeps a running average of each weight's gradient and of its size, and sets the step size itself. If the learning rate η is too large the loss jumps around; too small and it falls slowly.",
+   "m ← β₁m + (1−β₁)g, v ← β₂v + (1−β₂)g²<br>W ← W − η · m̂ / (√v̂ + ε)")
+
+_c("attention",
+   "Dikkat (self-attention)",
+   "Her harf, önceki harflerin hepsine bakar ve \"şu an en çok hangisi işime yarar?\" diye sorar. Cevaba göre onlardan bilgi toplar. Hafıza bir vektörde sıkışmaz; geçmişin tamamı her an erişilebilir.",
+   "Transformer'ların temel parçası. Her konum bir sorgu (q), bir anahtar (k) ve bir değer (v) vektörü üretir. Sorgunun her anahtarla benzerliği puanlanır, softmax ile ağırlığa çevrilir ve değerlerin ağırlıklı toplamı alınır. Nedensel maske gelecekteki harflere bakmayı yasaklar. RNN'in aksine adımlar birbirini beklemez, paralel hesaplanabilir.",
+   "A = softmax(QK<sup>T</sup>/√d + M)<br>O = A·V",
+   "Attention (self-attention)",
+   "Every letter looks at all the letters before it and asks \"which one helps me most right now?\", then gathers information from them accordingly. Memory isn't squeezed into one vector; the whole past stays reachable.",
+   "The core of Transformers. Every position makes a query (q), a key (k) and a value (v). The query is scored against every key, the scores become weights through softmax and the values are summed with those weights. A causal mask forbids looking at future letters. Unlike an RNN the steps don't wait for each other and can be computed in parallel.",
+   "A = softmax(QK<sup>T</sup>/√d + M)<br>O = A·V",
+   ("qkv", "attention_scores", "attention_weights", "attention_mix"))
+
+_c("embedding",
+   "Gömme + konum (x = E + P)",
+   "Her harf için öğrenilmiş küçük bir sayı listesi alınır ve harfin kaçıncı sırada olduğunu anlatan bir liste daha eklenir. Böylece ağ hem harfi hem yerini bilir.",
+   "Dikkat mekanizması sırayı kendiliğinden bilmez; bu yüzden harf gömmesine (E'nin bir satırı) bir konum vektörü P[t] eklenir. İkisi de eğitimle öğrenilir.",
+   "x<sub>t</sub> = E<sup>T</sup>·onehot(c<sub>t</sub>) + P[t] ∈ ℝ<sup>d</sup>",
+   "Embedding + position (x = E + P)",
+   "Each letter gets a small learned list of numbers, plus another list that tells where in the word it is. So the network knows both the letter and its place.",
+   "Attention doesn't know order by itself, so a position vector P[t] is added to the letter embedding (a row of E). Both are learned.",
+   "x<sub>t</sub> = E<sup>T</sup>·onehot(c<sub>t</sub>) + P[t] ∈ ℝ<sup>d</sup>")
+
+_c("qkv",
+   "Sorgu, anahtar, değer (q, k, v)",
+   "Her harf üç şey hazırlar: ne aradığı (sorgu), kendini nasıl tanıttığı (anahtar) ve bulunursa ne vereceği (değer).",
+   "Üçü de aynı x<sub>t</sub>'den, üç ayrı ağırlık matrisiyle üretilir. Sorgu ile anahtarın iç çarpımı ne kadar büyükse o harf o kadar ilgili sayılır; aktarılan bilgi ise değer vektörüdür.",
+   "q<sub>t</sub> = W<sub>q</sub>x<sub>t</sub>, k<sub>t</sub> = W<sub>k</sub>x<sub>t</sub>, v<sub>t</sub> = W<sub>v</sub>x<sub>t</sub>",
+   "Query, key, value (q, k, v)",
+   "Every letter prepares three things: what it is looking for (query), how it introduces itself (key) and what it hands over if chosen (value).",
+   "All three come from the same x<sub>t</sub> through three different weight matrices. The larger the dot product of a query and a key, the more relevant that letter is; what flows over is the value vector.",
+   "q<sub>t</sub> = W<sub>q</sub>x<sub>t</sub>, k<sub>t</sub> = W<sub>k</sub>x<sub>t</sub>, v<sub>t</sub> = W<sub>v</sub>x<sub>t</sub>")
+
+_c("attention_scores",
+   "Dikkat puanları",
+   "Şimdiki harfin sorgusu, önceki her harfin anahtarıyla karşılaştırılır; benzerlik ne kadar büyükse puan o kadar yüksek.",
+   "Puan bir iç çarpımdır ve √d'ye bölünür ki boyut büyüdükçe değerler aşırı büyümesin. Gelecekteki konumlar maskelenir (−∞), yani hiç seçilemez.",
+   "s<sub>t,j</sub> = q<sub>t</sub>·k<sub>j</sub> / √d, j ≤ t",
+   "Attention scores",
+   "The current letter's query is compared with the key of every earlier letter; the more alike, the higher the score.",
+   "A score is a dot product divided by √d so values don't explode as the dimension grows. Future positions are masked (−∞) and can never be chosen.",
+   "s<sub>t,j</sub> = q<sub>t</sub>·k<sub>j</sub> / √d, j ≤ t")
+
+_c("attention_weights",
+   "Dikkat ağırlıkları (A)",
+   "Puanlar yüzdeye çevrilir: şimdiki harf dikkatinin yüzde kaçını hangi harfe vereceğine karar verir. Ortadaki tablo bunu gösterir.",
+   "A matrisinin her satırı bir olasılık dağılımıdır (toplam 1). t. satır, t. harfin geçmişe nasıl baktığını gösterir. Köşegenin üstü boştur, çünkü gelecek görülmez.",
+   "a<sub>t,j</sub> = e<sup>s<sub>t,j</sub></sup> / Σ<sub>i≤t</sub> e<sup>s<sub>t,i</sub></sup>",
+   "Attention weights (A)",
+   "The scores become percentages: the current letter decides what share of its attention goes to which letter. The table in the middle shows it.",
+   "Every row of A is a probability distribution (it sums to 1). Row t shows how letter t looks at the past. Above the diagonal is empty because the future can't be seen.",
+   "a<sub>t,j</sub> = e<sup>s<sub>t,j</sub></sup> / Σ<sub>i≤t</sub> e<sup>s<sub>t,i</sub></sup>")
+
+_c("attention_mix",
+   "Ağırlıklı toplam (o)",
+   "Seçilen harflerin değerleri, aldıkları dikkat oranında karıştırılır; sonuç şimdiki harfin yeni bilgisidir.",
+   "o<sub>t</sub>, değer vektörlerinin dikkat ağırlıklarıyla toplamıdır. Bu örnekte x<sub>t</sub> de eklenir (artık bağlantı) ve sonuç çıkış katmanına gider.",
+   "o<sub>t</sub> = Σ<sub>j≤t</sub> a<sub>t,j</sub> v<sub>j</sub>,  y<sub>t</sub> = softmax(W<sub>o</sub>(o<sub>t</sub> + x<sub>t</sub>) + b)",
+   "Weighted sum (o)",
+   "The values of the chosen letters are mixed in proportion to the attention they got; the result is the current letter's new information.",
+   "o<sub>t</sub> is the sum of the value vectors weighted by attention. Here x<sub>t</sub> is added too (a residual connection) and the result goes to the output layer.",
+   "o<sub>t</sub> = Σ<sub>j≤t</sub> a<sub>t,j</sub> v<sub>j</sub>,  y<sub>t</sub> = softmax(W<sub>o</sub>(o<sub>t</sub> + x<sub>t</sub>) + b)")
+
+_c("compare",
+   "Karşılaştırma",
+   "Aynı kelimeyi dört ağa verip yan yana bakmak: hangisi doğru harfe ne kadar emin, hafızaları nasıl değişiyor, geri yayılım sinyali başa kadar ulaşıyor mu?",
+   "Her satır bir model: doğru harfin olasılığı adım adım, gizli durumun ısı haritası ve (RNN/LSTM/GRU için) her adıma geri ulaşan gradyanın büyüklüğü. Uzun bir kelime yazıp rastgele ağırlıklarla eğitince RNN'in başta zorlandığını, LSTM ve GRU'nun gradyanı daha iyi taşıdığını görebilirsin.",
+   "L = −(1/T) Σ log p<sub>t</sub>[y<sub>t</sub>]",
+   "Comparison",
+   "Giving the same word to four networks and looking side by side: how sure is each about the right letter, how does its memory change, does the backpropagation signal reach the start?",
+   "Every row is one model: the probability of the right letter step by step, a heat map of the hidden state and (for RNN/LSTM/GRU) the size of the gradient reaching back to each step. Type a long word and train from random weights to see the RNN struggle at the start while LSTM and GRU carry the gradient further.",
+   "L = −(1/T) Σ log p<sub>t</sub>[y<sub>t</sub>]",
+   ("vanishing_gradient", "rnn", "lstm", "gru", "attention"))
+
+_c("draw_input",
+   "Kendi çizimin",
+   "8×8 ızgaraya tıklayarak kendi resmini çiz; ağ onu dikey, yatay ya da artı olarak sınıflandırmaya çalışır.",
+   "Ağ yalnızca üç desen gördü. Çapraz bir çizgi ya da rastgele noktalar çizersen olasılıkların nasıl dağıldığına bak: ağ bilmediği bir şeyi de mutlaka bu üç sınıftan birine koyar. Bu, sınıflandırıcıların temel bir sınırıdır.",
+   "x ∈ {0,1}<sup>8×8</sup> → p ∈ Δ<sup>3</sup>",
+   "Your own drawing",
+   "Click the 8×8 grid to draw your own picture; the network tries to classify it as vertical, horizontal or plus.",
+   "The network has only seen three patterns. Draw a diagonal line or random dots and watch the probabilities: it will still put anything unknown into one of its three classes, a basic limit of classifiers.",
+   "x ∈ {0,1}<sup>8×8</sup> → p ∈ Δ<sup>3</sup>")
+
+
 
 def get(key: str, lang: str = "tr") -> dict[str, str]:
+    """Concept text in ``lang``; other languages take their translated parts from the
+    locale file and fall back to English for the rest (``fallback`` tells which)."""
     entry = G.get(key)
     if entry is None:
         raise KeyError(key)
-    return entry.get(lang) or entry["en"]
+    if lang in entry:
+        return dict(entry[lang], fallback=False)
+    from .i18n import locale
+    loc = locale(lang).get("concepts", {}).get(key, {})
+    out = dict(entry["en"])
+    missing = False
+    for f in ("title", "simple", "detail"):
+        if loc.get(f):
+            out[f] = loc[f]
+        elif f != "title":
+            missing = True
+    out["fallback"] = missing
+    return out
 
 
 def related(key: str) -> list[str]:

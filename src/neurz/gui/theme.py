@@ -30,11 +30,103 @@ THEMES = {
         "good": "#4E9A3E", "bad": "#C84646",
         "pixel_on": "#1C1F24", "pixel_off": "#ECE6D9",
     },
+    # violet-blue evening
+    "dusk": {
+        "bg": "#121222", "surface": "#181830", "surface2": "#1F1F3B", "raised": "#272748",
+        "line": "#2F2F52", "line2": "#3C3C66", "text": "#EAE6F5", "muted": "#9A96B8", "faint": "#66638A",
+        "accent": "#F2A65A", "accent_text": "#1A1208",
+        "pos": "#F2A65A", "neg": "#62C6E6", "zero": "#25254A",
+        "wire": "#3A3A60", "wire_on": "#F2A65A",
+        "f": "#F27A8A", "i": "#8FD694", "g": "#B9A2FF", "o": "#F2D06B",
+        "r": "#7FB2FF", "z": "#F29BD4", "h": "#6FC3FF", "c": "#6FC3FF",
+        "good": "#8FD694", "bad": "#F27A8A",
+        "pixel_on": "#EAE6F5", "pixel_off": "#1C1C36",
+    },
+    # cool nordic greys and frost blue
+    "fjord": {
+        "bg": "#232831", "surface": "#2A303B", "surface2": "#313845", "raised": "#3A4250",
+        "line": "#3F4756", "line2": "#4C5566", "text": "#ECEFF4", "muted": "#A3ACBC", "faint": "#6E7889",
+        "accent": "#88C0D0", "accent_text": "#14181F",
+        "pos": "#EBCB8B", "neg": "#81A1C1", "zero": "#323946",
+        "wire": "#4C5566", "wire_on": "#88C0D0",
+        "f": "#D08770", "i": "#A3BE8C", "g": "#B48EAD", "o": "#EBCB8B",
+        "r": "#81A1C1", "z": "#C79BC0", "h": "#8FBCBB", "c": "#8FBCBB",
+        "good": "#A3BE8C", "bad": "#BF616A",
+        "pixel_on": "#ECEFF4", "pixel_off": "#2C323D",
+    },
+    # true black for OLED screens and dark rooms
+    "oled": {
+        "bg": "#000000", "surface": "#0A0A0A", "surface2": "#121212", "raised": "#1A1A1A",
+        "line": "#222222", "line2": "#2E2E2E", "text": "#F2F2F2", "muted": "#8C8C8C", "faint": "#555555",
+        "accent": "#FFB547", "accent_text": "#000000",
+        "pos": "#FFB547", "neg": "#31C8D8", "zero": "#161616",
+        "wire": "#2E2E2E", "wire_on": "#FFB547",
+        "f": "#FF6B6B", "i": "#7CDB84", "g": "#B892FF", "o": "#FFD25C",
+        "r": "#5EA8FF", "z": "#FF8AD0", "h": "#4FB8FF", "c": "#4FB8FF",
+        "good": "#7CDB84", "bad": "#FF6B6B",
+        "pixel_on": "#F2F2F2", "pixel_off": "#101010",
+    },
+    # old paper, brown ink
+    "sepia": {
+        "bg": "#F1E7D3", "surface": "#F7EFDF", "surface2": "#EADCC2", "raised": "#FBF6EA",
+        "line": "#D8C7A6", "line2": "#C9B48D", "text": "#3B2E1E", "muted": "#7A6A52", "faint": "#A8977A",
+        "accent": "#A0522D", "accent_text": "#FFF8EE",
+        "pos": "#B8621B", "neg": "#2E7D7A", "zero": "#E6D8BC",
+        "wire": "#C9B48D", "wire_on": "#A0522D",
+        "f": "#B5443B", "i": "#5A8A3A", "g": "#7A5A9E", "o": "#B08A1E",
+        "r": "#3A6EA5", "z": "#A44D7C", "h": "#2F6F9F", "c": "#2F6F9F",
+        "good": "#5A8A3A", "bad": "#B5443B",
+        "pixel_on": "#3B2E1E", "pixel_off": "#E8DAC0",
+    },
+    # deep green with moss and sun
+    "forest": {
+        "bg": "#0F1712", "surface": "#142019", "surface2": "#1A2920", "raised": "#213428",
+        "line": "#284033", "line2": "#335040", "text": "#E6EFE3", "muted": "#93A896", "faint": "#5E7563",
+        "accent": "#E8C25A", "accent_text": "#151105",
+        "pos": "#E8C25A", "neg": "#5CC8B0", "zero": "#1C2C22",
+        "wire": "#335040", "wire_on": "#E8C25A",
+        "f": "#E5786A", "i": "#9AD27A", "g": "#B49AE8", "o": "#E8C25A",
+        "r": "#6DB2E8", "z": "#E59AC8", "h": "#62C2D6", "c": "#62C2D6",
+        "good": "#9AD27A", "bad": "#E5786A",
+        "pixel_on": "#E6EFE3", "pixel_off": "#16241B",
+    },
+    # maximum legibility: black, white and pure signal colours
+    "contrast": {
+        "bg": "#000000", "surface": "#000000", "surface2": "#0D0D0D", "raised": "#161616",
+        "line": "#7A7A7A", "line2": "#BDBDBD", "text": "#FFFFFF", "muted": "#E0E0E0", "faint": "#BDBDBD",
+        "accent": "#FFE600", "accent_text": "#000000",
+        "pos": "#FFE600", "neg": "#00E5FF", "zero": "#1A1A1A",
+        "wire": "#9E9E9E", "wire_on": "#FFE600",
+        "f": "#FF5252", "i": "#69F0AE", "g": "#E040FB", "o": "#FFE600",
+        "r": "#40C4FF", "z": "#FF80AB", "h": "#00E5FF", "c": "#00E5FF",
+        "good": "#69F0AE", "bad": "#FF5252",
+        "pixel_on": "#FFFFFF", "pixel_off": "#1A1A1A",
+    },
 }
+THEME_ORDER = ["night", "paper", "dusk", "fjord", "oled", "sepia", "forest", "contrast"]
 
 UI_FONT = "Inter"
 DISPLAY_FONT = "Inter Display"
 MONO_FONT = "JetBrains Mono"
+UI_SCALE = 1.0          # interface text size, set from Settings
+DIAGRAM_SCALE = 1.0     # diagram text size, set from Settings
+BUNDLED_UI = "Inter"
+BUNDLED_MONO = "JetBrains Mono"
+
+
+def set_fonts(ui: str | None = None, mono: str | None = None, ui_scale: float | None = None,
+              diagram_scale: float | None = None) -> None:
+    """Apply the font choices from Settings; display titles follow the UI font unless it is Inter."""
+    global UI_FONT, DISPLAY_FONT, MONO_FONT, UI_SCALE, DIAGRAM_SCALE
+    if ui:
+        UI_FONT = ui
+        DISPLAY_FONT = "Inter Display" if ui == BUNDLED_UI else ui
+    if mono:
+        MONO_FONT = mono
+    if ui_scale:
+        UI_SCALE = float(ui_scale)
+    if diagram_scale:
+        DIAGRAM_SCALE = float(diagram_scale)
 
 
 def load_fonts() -> None:
@@ -97,10 +189,14 @@ class Palette:
 
 def stylesheet(p: Palette) -> str:
     h = p.hex
+    k = UI_SCALE
+
+    def pt(x: float) -> str:
+        return f"{x * k:.1f}pt"
     return f"""
 * {{ font-family: "{UI_FONT}"; }}
 QMainWindow, QWidget#root {{ background: {h['bg']}; color: {h['text']}; }}
-QWidget {{ color: {h['text']}; font-size: 10pt; }}
+QWidget {{ color: {h['text']}; font-size: {pt(10)}; }}
 QToolTip {{ background: {h['raised']}; color: {h['text']}; border: 1px solid {h['line2']}; padding: 6px 8px; border-radius: 6px; }}
 
 QMenuBar {{ background: {h['bg']}; color: {h['muted']}; padding: 2px 8px; border-bottom: 1px solid {h['line']}; }}
@@ -120,26 +216,26 @@ QFrame#card {{ background: {h['surface2']}; border: 1px solid {h['line']}; borde
 QFrame#stage {{ background: {h['bg']}; }}
 QFrame#transport {{ background: {h['surface']}; border-top: 1px solid {h['line']}; }}
 
-QLabel#eyebrow {{ color: {h['faint']}; font-size: 8pt; font-weight: 600; letter-spacing: 1.6px; }}
+QLabel#eyebrow {{ color: {h['faint']}; font-size: {pt(8)}; font-weight: 600; letter-spacing: 1.6px; }}
 QLabel#muted {{ color: {h['muted']}; }}
-QLabel#phaseTitle {{ font-family: "{DISPLAY_FONT}"; font-size: 17pt; font-weight: 600; color: {h['text']}; }}
-QLabel#counter {{ font-family: "{MONO_FONT}"; color: {h['muted']}; font-size: 9pt; }}
-QLabel#chip {{ background: {h['surface2']}; border: 1px solid {h['line']}; border-radius: 9px; padding: 2px 9px; color: {h['muted']}; font-family: "{MONO_FONT}"; font-size: 9pt; }}
-QLabel#formula {{ font-family: "{MONO_FONT}"; font-size: 9.5pt; color: {h['text']}; background: {h['bg']}; border: 1px solid {h['line']}; border-radius: 8px; padding: 9px 11px; }}
+QLabel#phaseTitle {{ font-family: "{DISPLAY_FONT}"; font-size: {pt(17)}; font-weight: 600; color: {h['text']}; }}
+QLabel#counter {{ font-family: "{MONO_FONT}"; color: {h['muted']}; font-size: {pt(9)}; }}
+QLabel#chip {{ background: {h['surface2']}; border: 1px solid {h['line']}; border-radius: 9px; padding: 2px 9px; color: {h['muted']}; font-family: "{MONO_FONT}"; font-size: {pt(9)}; }}
+QLabel#formula {{ font-family: "{MONO_FONT}"; font-size: {pt(9.5)}; color: {h['text']}; background: {h['bg']}; border: 1px solid {h['line']}; border-radius: 8px; padding: 9px 11px; }}
 
 QPushButton {{ background: {h['surface2']}; border: 1px solid {h['line']}; border-radius: 8px; padding: 6px 12px; color: {h['text']}; }}
 QPushButton:hover {{ border-color: {h['line2']}; background: {h['raised']}; }}
 QPushButton:pressed {{ background: {h['surface']}; }}
 QPushButton:checked {{ background: {h['accent']}; color: {h['accent_text']}; border-color: {h['accent']}; }}
-QPushButton#seg {{ border-radius: 0; padding: 5px 10px; font-size: 9pt; }}
-QPushButton#segL {{ border-top-left-radius: 7px; border-bottom-left-radius: 7px; border-top-right-radius: 0; border-bottom-right-radius: 0; padding: 5px 10px; font-size: 9pt; }}
-QPushButton#segR {{ border-top-right-radius: 7px; border-bottom-right-radius: 7px; border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 5px 10px; font-size: 9pt; }}
+QPushButton#seg {{ border-radius: 0; padding: 5px 10px; font-size: {pt(9)}; }}
+QPushButton#segL {{ border-top-left-radius: 7px; border-bottom-left-radius: 7px; border-top-right-radius: 0; border-bottom-right-radius: 0; padding: 5px 10px; font-size: {pt(9)}; }}
+QPushButton#segR {{ border-top-right-radius: 7px; border-bottom-right-radius: 7px; border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 5px 10px; font-size: {pt(9)}; }}
 QPushButton#icon {{ background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 6px; }}
 QPushButton#icon:hover {{ background: {h['surface2']}; border-color: {h['line']}; }}
 QPushButton#icon:checked {{ background: {h['surface2']}; border-color: {h['accent']}; }}
 QPushButton#play {{ background: {h['accent']}; border: none; border-radius: 22px; }}
 QPushButton#play:hover {{ background: {h['o']}; }}
-QPushButton#speedBtn {{ font-family: "{MONO_FONT}"; font-size: 13pt; padding: 0; }}
+QPushButton#speedBtn {{ font-family: "{MONO_FONT}"; font-size: {pt(13)}; padding: 0; }}
 QPushButton#link {{ background: transparent; border: none; color: {h['accent']}; padding: 2px 0; text-align: left; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 
@@ -153,7 +249,7 @@ QListWidget::item {{ padding: 6px 8px; border-radius: 7px; color: {h['muted']}; 
 QListWidget::item:hover {{ background: {h['surface2']}; color: {h['text']}; }}
 QListWidget::item:selected {{ background: {h['surface2']}; color: {h['accent']}; }}
 
-QTextBrowser {{ background: transparent; border: none; color: {h['text']}; font-size: 10.5pt; selection-background-color: {h['accent']}; }}
+QTextBrowser {{ background: transparent; border: none; color: {h['text']}; font-size: {pt(10.5)}; selection-background-color: {h['accent']}; }}
 
 QSlider::groove:horizontal {{ height: 4px; background: {h['line']}; border-radius: 2px; }}
 QSlider::sub-page:horizontal {{ background: {h['accent']}; border-radius: 2px; }}

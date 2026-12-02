@@ -1,0 +1,499 @@
+{
+ "ui": {
+  "app_tagline": "Sinir şəbəkələri, addım-addım",
+  "attn_sub": "Diqqət · Transformer nüvəsi",
+  "compare_title": "Müqayisə",
+  "follow": "Addımı izlə",
+  "compare_sub": "Dörd şəbəkə yan-yana",
+  "input": "GİRİŞ",
+  "word": "Söz",
+  "word_hint": "Bir söz yaz, Enter bas",
+  "training": "Şəbəkə bu sözlə öyrədilir…",
+  "draw": "Çək",
+  "clear": "Təmizlə",
+  "custom": "Öz çəkdiyin",
+  "bptt": "Geri yayılmanı göstər",
+  "weights_btn": "Çəkilər…",
+  "train_btn": "Öyrət…",
+  "yours": "Sənin",
+  "settings": "Ayarlar…",
+  "menu_learn": "Ö&yrən",
+  "lesson": "Bu modelin dərsi",
+  "tab_explain": "İzah",
+  "tab_lesson": "Dərs",
+  "lesson_go": "Sxemdə göstər",
+  "next": "İrəli",
+  "prev": "Geri",
+  "quiz": "SUAL",
+  "check": "Yoxla",
+  "right": "Düzdür!",
+  "try_again": "Yenə cəhd et",
+  "theme_night": "Gecə",
+  "theme_paper": "Kağız",
+  "theme_dusk": "Alatoran",
+  "theme_fjord": "Fyord",
+  "theme_oled": "Zil qara",
+  "theme_sepia": "Sepiya",
+  "theme_forest": "Meşə",
+  "theme_contrast": "Yüksək kontrast",
+  "appearance": "Görünüş",
+  "playback": "Oxutma",
+  "ui_font": "İnterfeys şrifti",
+  "mono_font": "Rəqəm və düstur şrifti",
+  "ui_scale": "İnterfeys ölçüsü",
+  "diagram_scale": "Sxemdəki yazı ölçüsü",
+  "default_speed": "Standart sürət",
+  "reset_defaults": "Standartlara qayıt",
+  "close": "Bağla",
+  "train_title": "Şəbəkəni öyrət",
+  "steps": "Addım sayı",
+  "lr": "Öyrənmə sürəti",
+  "start_training": "Öyrət",
+  "reset_random": "Təsadüfidən başla",
+  "use_weights": "Bu çəkiləri istifadə et",
+  "loss_curve": "İTKİ ƏYRİSİ",
+  "weights_title": "Çəki matrisləri",
+  "weights_hint": "Bir xananın üzərində siçan çarxını fırlat: dəyər dəyişir, sxem və proqnozlar dərhal yenilənir.",
+  "reset": "Sıfırla",
+  "p_correct": "doğru hərfin ehtimalı",
+  "grad_norm": "geri gələn qradiyent",
+  "hidden": "gizli vəziyyət",
+  "explain_fallback": "Bu izah hələ bu dildə yoxdur; ingiliscəsi göstərilir.",
+  "bwd_panel": "GERİ YAYILMA · ‖∂L/∂h‖",
+  "attention_matrix": "diqqət matrisi A",
+  "value": "dəyər",
+  "models": "MODELLƏR",
+  "concepts": "ANLAYIŞLAR",
+  "rnn_sub": "Təkrarlanan · tək yaddaş",
+  "lstm_sub": "Hüceyrə vəziyyəti + 3 qapı",
+  "gru_sub": "2 qapı · sadə yaddaş",
+  "cnn_sub": "Bükülmə · hovuzlama",
+  "weights": "Çəkilər",
+  "trained": "Öyrədilmiş",
+  "random": "Təsadüfi",
+  "seed": "Toxum",
+  "sample": "Nümunə",
+  "vertical": "Şaquli xətt",
+  "horizontal": "Üfüqi xətt",
+  "plus": "Üstəgəl (+)",
+  "step": "Addım",
+  "speed": "Sürət",
+  "loop": "Dövrə",
+  "now": "İNDİ",
+  "formula": "ƏMƏLİYYAT",
+  "explain": "İZAH",
+  "level_simple": "Sadə",
+  "level_detail": "Ətraflı",
+  "level_math": "Riyaziyyat",
+  "related": "Əlaqəli anlayışlar",
+  "more": "Daha çox →",
+  "click_hint": "Sxemdəki istənilən elementə klikləyin",
+  "menu_file": "&Fayl",
+  "menu_view": "&Görünüş",
+  "menu_play": "&Oxutma",
+  "menu_model": "&Model",
+  "menu_help": "&Kömək",
+  "quit": "Çıxış",
+  "theme": "Mövzu",
+  "theme_dark": "Gecə",
+  "theme_light": "Kağız",
+  "language": "Dil",
+  "show_left": "Sol paneli göstər",
+  "show_right": "İzah panelini göstər",
+  "play_pause": "Oxut / Dayandır",
+  "step_fwd": "Bir addım irəli",
+  "step_back": "Bir addım geri",
+  "to_start": "Əvvələ qayıt",
+  "to_end": "Sona get",
+  "faster": "Sürətləndir",
+  "slower": "Yavaşlat",
+  "shortcuts": "Klaviatura qısayolları",
+  "check_updates": "Yeniləmələri yoxla",
+  "about": "neurz haqqında",
+  "guess": "proqnoz",
+  "target": "hədəf",
+  "correct": "doğru",
+  "wrong": "səhv",
+  "loss": "itki",
+  "class_vertical": "şaquli",
+  "class_horizontal": "üfüqi",
+  "class_plus": "üstəgəl"
+ },
+ "phases": {
+  "rnn_start": [
+   "Başlanğıc",
+   "Şəbəkə hələ heç bir hərf oxumayıb. Yaddaş h₋₁ tamamilə sıfırdır."
+  ],
+  "rnn_input": [
+   "Giriş · t={t}",
+   "'{ch}' hərfi one-hot vektora çevrilib şəbəkəyə verilir. Vəzifə növbəti hərfi, '{nx}' hərfini təxmin etməkdir."
+  ],
+  "rnn_wx": [
+   "Giriş töhfəsi",
+   "Yeni hərf W<sub>xh</sub> ilə vurulur. One-hot olduğu üçün bu, matrisdən '{ch}' hərfinin sütununu seçmək deməkdir."
+  ],
+  "rnn_wh": [
+   "Yaddaş töhfəsi",
+   "Əvvəlki gizli vəziyyət W<sub>hh</sub> ilə vurulur; şəbəkə əvvəl oxuduqlarını nəzərə alır."
+  ],
+  "rnn_sum": [
+   "Toplama + sürüşmə",
+   "İki töhfə və sürüşmə b toplanır. a<sub>{t}</sub> hələ sıxılmamış xam dəyərdir."
+  ],
+  "rnn_tanh": [
+   "tanh ilə sıxma",
+   "Xam dəyər tanh-dan keçib −1…+1 arasına sıxılır. Bu, yeni yaddaş h<sub>{t}</sub>-dir."
+  ],
+  "rnn_output": [
+   "Proqnoz",
+   "Yaddaş W<sub>hy</sub> ilə hərf ballarına, softmax ilə ehtimallara çevrilir. Ən uzun sütun proqnozdur."
+  ],
+  "rnn_done": [
+   "Bitdi",
+   "Bütün hərflər oxundu. İtki şəbəkənin doğru hərflərə nə qədər az ehtimal verdiyini ölçür."
+  ],
+  "lstm_start": [
+   "Başlanğıc",
+   "Hüceyrə vəziyyəti c və gizli vəziyyət h sıfırdır. Dəftər boşdur."
+  ],
+  "lstm_input": [
+   "Giriş · t={t}",
+   "'{ch}' hərfi hüceyrəyə daxil olur; soldan əvvəlki addımın gizli vəziyyəti gəlir. Hədəf: '{nx}'."
+  ],
+  "lstm_concat": [
+   "Birləşdirmə",
+   "h və x yan-yana qoyulub 9 rəqəmlik vektor olur. Dörd qapının hamısı onu oxuyur."
+  ],
+  "lstm_forget": [
+   "Unutma qapısı",
+   "f hesablanır: hər yaddaş xanası üçün \"köhnədən nə qədər saxlayım?\" nisbəti (0 = sil, 1 = saxla)."
+  ],
+  "lstm_input_gate": [
+   "Giriş qapısı",
+   "i hesablanır: yeni məlumatın hər xanaya nə qədər yazılacağı."
+  ],
+  "lstm_candidate": [
+   "Namizəd yaddaş",
+   "c̃ hesablanır: dəftərə yazılmağa namizəd yeni qeydlər (−1…+1)."
+  ],
+  "lstm_forget_mul": [
+   "Unutma tətbiq olunur",
+   "Köhnə hüceyrə vəziyyəti f ilə element-element vurulur; qapısı bağlı xanalar silinir."
+  ],
+  "lstm_input_mul": [
+   "Yazılacaq məlumat",
+   "i ⊙ c̃: namizəd qeydlərdən yalnız giriş qapısının icazə verdiyi qədəri qalır."
+  ],
+  "lstm_cell_update": [
+   "Hüceyrə vəziyyəti yenilənir",
+   "Qalan köhnə qeydlər yeni qeydlərlə toplanır. Yeni c<sub>{t}</sub> sağa axır."
+  ],
+  "lstm_output_gate": [
+   "Çıxış qapısı",
+   "o hesablanır: dəftərdən nə qədərinin xaricə deyiləcəyi."
+  ],
+  "lstm_hidden": [
+   "Yeni gizli vəziyyət",
+   "c<sub>{t}</sub> tanh-dan keçib o ilə vurulur; h<sub>{t}</sub> həm sağa, həm yuxarı gedir."
+  ],
+  "lstm_output": [
+   "Proqnoz",
+   "h<sub>{t}</sub> hərf ehtimallarına çevrilir."
+  ],
+  "lstm_done": [
+   "Bitdi",
+   "Bütün hərflər oxundu."
+  ],
+  "gru_start": [
+   "Başlanğıc",
+   "Gizli vəziyyət h sıfırdır."
+  ],
+  "gru_input": [
+   "Giriş · t={t}",
+   "'{ch}' hərfi hüceyrəyə daxil olur. Hədəf: '{nx}'."
+  ],
+  "gru_concat": [
+   "Birləşdirmə",
+   "h və x yan-yana qoyulur; iki qapı da onu oxuyur."
+  ],
+  "gru_reset": [
+   "Reset qapısı",
+   "r hesablanır: namizəd hesablanarkən keçmişin nə qədərinə baxılacağı."
+  ],
+  "gru_update": [
+   "Update qapısı",
+   "z hesablanır: köhnə ilə yeni arasında qarışım nisbəti."
+  ],
+  "gru_reset_mul": [
+   "Keçmiş süzülür",
+   "h ⊙ r: namizəd üçün keçmiş reset qapısından süzülür."
+  ],
+  "gru_candidate": [
+   "Namizəd vəziyyət",
+   "Süzülmüş keçmiş və yeni hərflə namizəd h̃ hesablanır."
+  ],
+  "gru_mix": [
+   "Qarışım",
+   "(1−z) qədər köhnə, z qədər yeni toplanır: yeni h<sub>{t}</sub>."
+  ],
+  "gru_output": [
+   "Proqnoz",
+   "h<sub>{t}</sub> hərf ehtimallarına çevrilir."
+  ],
+  "gru_done": [
+   "Bitdi",
+   "Bütün hərflər oxundu."
+  ],
+  "cnn_start": [
+   "Giriş təsviri",
+   "8×8 piksellik təsvir. Ağ = 1, tünd = 0."
+  ],
+  "cnn_kernels": [
+   "Nüvələr",
+   "İki 3×3 şablon: biri şaquli, biri üfüqi xətt axtarır."
+  ],
+  "cnn_conv": [
+   "Bükülmə · ({r}, {c})",
+   "Pəncərə ({r}, {c}) mövqeyindədir. 9 piksel şablonla vurulub toplanır və xəritəyə yazılır."
+  ],
+  "cnn_relu": [
+   "ReLU",
+   "Xəritələrdəki mənfi dəyərlər sıfırlanır."
+  ],
+  "cnn_pool": [
+   "Max-pooling · ({r}, {c})",
+   "2×2 blokdakı ən böyük dəyər seçilir; xəritə yarıya enir."
+  ],
+  "cnn_flatten": [
+   "Düzləşdirmə",
+   "İki 3×3 xəritə 18 rəqəmlik siyahıya düzülür."
+  ],
+  "cnn_dense": [
+   "Sıx qat",
+   "18 rəqəmin hər biri üç sinfə çəkili səs verir."
+  ],
+  "cnn_softmax": [
+   "Nəticə",
+   "Ballar ehtimala çevrilir. Ən uzun sütun şəbəkənin qərarıdır."
+  ],
+  "attn_start": [
+   "Başlanğıc",
+   "Hər hərf keçmişdəki bütün hərflərə baxa biləcək."
+  ],
+  "attn_embed": [
+   "Gömmə · t={t}",
+   "'{ch}' hərfi öyrənilmiş vektora çevrilir və mövqe vektoru P[{t}] əlavə olunur."
+  ],
+  "attn_qkv": [
+   "Sorğu, açar, dəyər",
+   "x<sub>{t}</sub>-dən üç vektor yaranır: nə axtardığı (q), özünü necə tanıtdığı (k), nə verəcəyi (v)."
+  ],
+  "attn_scores": [
+   "Ballar",
+   "q<sub>{t}</sub> 0-dan {t}-ə qədər hər açarla müqayisə olunur; gələcək maskalanıb."
+  ],
+  "attn_softmax": [
+   "Diqqət çəkiləri",
+   "Ballar softmax ilə faizə çevrilir; cədvəlin {t}-ci sətri dolur."
+  ],
+  "attn_mix": [
+   "Çəkili cəm",
+   "Dəyər vektorları diqqət nisbətində toplanır: o<sub>{t}</sub>."
+  ],
+  "attn_output": [
+   "Proqnoz",
+   "o<sub>{t}</sub> + x<sub>{t}</sub> hərf ehtimallarına çevrilir. Hədəf: '{nx}'."
+  ],
+  "attn_done": [
+   "Bitdi",
+   "Cədvəlin hər sətri bir hərfin keçmişə necə baxdığını göstərir."
+  ],
+  "cmp_start": [
+   "Müqayisə",
+   "Eyni söz dörd şəbəkəyə verilir. Hər sətir bir modeldir."
+  ],
+  "cmp_step": [
+   "Addım t={t}",
+   "'{ch}' oxunduqdan sonra hər model '{nx}' hərfinə nə qədər əmindir?"
+  ],
+  "rnn_bwd_start": [
+   "Geri yayılma başlayır",
+   "Çıxışlardakı xəta (p − hədəf) geriyə göndərilir. İndi siqnalın zamanda geriyə axışını izlə."
+  ],
+  "lstm_bwd_start": [
+   "Geri yayılma başlayır",
+   "Çıxışlardakı xəta (p − hədəf) geriyə göndərilir. İndi siqnalın zamanda geriyə axışını izlə."
+  ],
+  "gru_bwd_start": [
+   "Geri yayılma başlayır",
+   "Çıxışlardakı xəta (p − hədəf) geriyə göndərilir. İndi siqnalın zamanda geriyə axışını izlə."
+  ],
+  "rnn_bwd": [
+   "Geri yayılma · t={t}",
+   "∂L/∂h<sub>{t}</sub>: bu addımın çıxışından və növbəti addımdan gələn xəta siqnallarının cəmi. Bənövşəyi sütun onun böyüklüyüdür."
+  ],
+  "lstm_bwd": [
+   "Geri yayılma · t={t}",
+   "∂L/∂h<sub>{t}</sub>: bu addımın çıxışından və növbəti addımdan gələn xəta siqnallarının cəmi. Bənövşəyi sütun onun böyüklüyüdür."
+  ],
+  "gru_bwd": [
+   "Geri yayılma · t={t}",
+   "∂L/∂h<sub>{t}</sub>: bu addımın çıxışından və növbəti addımdan gələn xəta siqnallarının cəmi. Bənövşəyi sütun onun böyüklüyüdür."
+  ],
+  "rnn_bwd_done": [
+   "Qradiyent başa çatdı",
+   "Sütunları müqayisə et: əvvələ doğru kiçilirsə siqnal sönür (itən qradiyent)."
+  ],
+  "lstm_bwd_done": [
+   "Qradiyent başa çatdı",
+   "Sütunları müqayisə et: əvvələ doğru kiçilirsə siqnal sönür (itən qradiyent)."
+  ],
+  "gru_bwd_done": [
+   "Qradiyent başa çatdı",
+   "Sütunları müqayisə et: əvvələ doğru kiçilirsə siqnal sönür (itən qradiyent)."
+  ]
+ },
+ "concepts": {
+  "rnn": {
+   "title": "RNN · Təkrarlanan sinir şəbəkəsi"
+  },
+  "lstm": {
+   "title": "LSTM · Uzun qısamüddətli yaddaş"
+  },
+  "gru": {
+   "title": "GRU · Qapılı təkrarlanan blok"
+  },
+  "cnn": {
+   "title": "CNN · Bükülən sinir şəbəkəsi"
+  },
+  "one_hot": {
+   "title": "One-hot kodlaşdırma"
+  },
+  "hidden_state": {
+   "title": "Gizli vəziyyət (h)"
+  },
+  "timestep": {
+   "title": "Zaman addımı (t)"
+  },
+  "unrolling": {
+   "title": "Zamanda açma"
+  },
+  "weights_xh": {
+   "title": "Giriş çəkiləri (W_xh)"
+  },
+  "weights_hh": {
+   "title": "Təkrar çəkiləri (W_hh)"
+  },
+  "weights_hy": {
+   "title": "Çıxış çəkiləri (W_hy)"
+  },
+  "bias": {
+   "title": "Sürüşmə (b) və toplama"
+  },
+  "tanh": {
+   "title": "tanh aktivasiyası"
+  },
+  "sigmoid": {
+   "title": "Siqmoid (σ)"
+  },
+  "softmax": {
+   "title": "Softmax və proqnoz"
+  },
+  "loss": {
+   "title": "İtki"
+  },
+  "vanishing_gradient": {
+   "title": "İtən qradiyent"
+  },
+  "concat": {
+   "title": "Birləşdirmə [h, x]"
+  },
+  "hadamard": {
+   "title": "Element-element vurma (⊙)"
+  },
+  "cell_state": {
+   "title": "Hüceyrə vəziyyəti (c)"
+  },
+  "forget_gate": {
+   "title": "Unutma qapısı (f)"
+  },
+  "input_gate": {
+   "title": "Giriş qapısı (i)"
+  },
+  "candidate": {
+   "title": "Namizəd yaddaş (c̃)"
+  },
+  "output_gate": {
+   "title": "Çıxış qapısı (o)"
+  },
+  "reset_gate": {
+   "title": "Reset qapısı (r)"
+  },
+  "update_gate": {
+   "title": "Update qapısı (z)"
+  },
+  "gru_candidate": {
+   "title": "GRU namizədi (h̃)"
+  },
+  "gru_mix": {
+   "title": "Qarışım: yeni gizli vəziyyət"
+  },
+  "input_image": {
+   "title": "Giriş təsviri"
+  },
+  "kernel": {
+   "title": "Nüvə / filtr (K)"
+  },
+  "convolution": {
+   "title": "Bükülmə"
+  },
+  "receptive_field": {
+   "title": "Qəbul sahəsi (pəncərə)"
+  },
+  "feature_map": {
+   "title": "Xüsusiyyət xəritəsi (F)"
+  },
+  "relu": {
+   "title": "ReLU"
+  },
+  "maxpool": {
+   "title": "Max-pooling"
+  },
+  "flatten": {
+   "title": "Düzləşdirmə"
+  },
+  "dense": {
+   "title": "Sıx (tam bağlı) qat"
+  },
+  "backprop": {
+   "title": "Geri yayılma (BPTT)"
+  },
+  "training": {
+   "title": "Öyrətmə"
+  },
+  "attention": {
+   "title": "Diqqət (self-attention)"
+  },
+  "embedding": {
+   "title": "Gömmə + mövqe"
+  },
+  "qkv": {
+   "title": "Sorğu, açar, dəyər (q, k, v)"
+  },
+  "attention_scores": {
+   "title": "Diqqət balları"
+  },
+  "attention_weights": {
+   "title": "Diqqət çəkiləri (A)"
+  },
+  "attention_mix": {
+   "title": "Çəkili cəm (o)"
+  },
+  "compare": {
+   "title": "Müqayisə"
+  },
+  "draw_input": {
+   "title": "Öz çəkdiyin"
+  }
+ }
+}

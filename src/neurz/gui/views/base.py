@@ -8,27 +8,28 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QBrush, QColor, QFont, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen,
                            QRadialGradient, QTransform)
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QToolTip, QWidget
 
-from ..theme import DISPLAY_FONT, MONO_FONT, UI_FONT, Palette
+from .. import theme
+from ..theme import Palette
 
 
 TEXT_SCALE = 1.18   # diagrams are drawn in virtual pixels; text a bit larger reads better once scaled down
 
 
-def F(size: float, weight=QFont.Weight.Normal, family=UI_FONT) -> QFont:
-    f = QFont(family)
-    f.setPixelSize(max(1, int(round(size * TEXT_SCALE))))
+def F(size: float, weight=QFont.Weight.Normal, family: str | None = None) -> QFont:
+    f = QFont(family or theme.UI_FONT)
+    f.setPixelSize(max(1, int(round(size * TEXT_SCALE * theme.DIAGRAM_SCALE))))
     f.setWeight(weight)
     return f
 
 
 def MF(size: float, weight=QFont.Weight.Normal) -> QFont:
-    return F(size, weight, MONO_FONT)
+    return F(size, weight, theme.MONO_FONT)
 
 
 def DF(size: float, weight=QFont.Weight.DemiBold) -> QFont:
-    return F(size, weight, DISPLAY_FONT)
+    return F(size, weight, theme.DISPLAY_FONT)
 
 
 def poly_path(points) -> QPainterPath:
@@ -70,6 +71,7 @@ class Canvas(QWidget):
         super().__init__(parent)
         self.setMouseTracking(True)
         self.setMinimumSize(640, 380)
+        self.setLayoutDirection(Qt.LayoutDirection.LeftToRight)   # diagrams read left to right in every language
         self.pal = Palette()
         self.lang = "tr"
         self.trace = None
@@ -131,6 +133,22 @@ class Canvas(QWidget):
                 return el, concept
         return "", ""
 
+    # element on the canvas → key of the value it shows (for the hover read-out)
+    VALUE_OF = {"gate_f": "f", "gate_i": "i", "gate_g": "g", "gate_o": "o", "gate_r": "r", "gate_z": "z",
+                "gate_h": "hc", "mul_f": "fc", "mul_i": "ig", "tanh_c": "tc", "mul_r": "rh", "mul_keep": "keep",
+                "mul_new": "new", "c_next": "c", "h_next": "h", "concat": "v", "y": "p", "x": "x", "A": "A"}
+
+    def value_for(self, element: str):
+        if self.frame is None or not element:
+            return None, ""
+        key = self.VALUE_OF.get(element, element)
+        if element.startswith("y") and element[1:].isdigit():
+            key = "p" + element[1:]
+        if element in ("img", "win", "flat", "dense"):
+            key = {"img": "img", "win": "win", "flat": "flat", "dense": "p"}[element]
+        v = self.frame.values.get(key)
+        return v, key
+
     def mouseMoveEvent(self, e: QMouseEvent) -> None:
         el, concept = self._hit_at(e.position())
         if el != self._hover:
@@ -138,6 +156,17 @@ class Canvas(QWidget):
             self.setCursor(Qt.CursorShape.PointingHandCursor if el else Qt.CursorShape.ArrowCursor)
             self.hovered.emit(concept)
             self.update()
+            v, key = self.value_for(el)
+            if v is not None:
+                a = np.asarray(v, dtype=float)
+                if a.ndim <= 1:
+                    txt = f"{key} = [" + ", ".join("—" if x != x else f"{x:.4f}" for x in a.ravel()) + "]"
+                else:
+                    rows = ["  [" + ", ".join("—" if x != x else f"{x:+.2f}" for x in r) + "]" for r in a]
+                    txt = f"{key} =\n" + "\n".join(rows)
+                QToolTip.showText(e.globalPosition().toPoint(), txt, self)
+            else:
+                QToolTip.hideText()
 
     def leaveEvent(self, e) -> None:
         self._hover = ""
@@ -154,6 +183,7 @@ class Canvas(QWidget):
     # ------------------------------------------------------------ painting
     def paintEvent(self, e) -> None:
         p = QPainter(self)
+        p.setLayoutDirection(Qt.LayoutDirection.LeftToRight)   # numbers like −1 must not be mirrored in RTL languages
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         p.fillRect(self.rect(), self.pal.bg)
@@ -166,7 +196,73 @@ class Canvas(QWidget):
         self._hits = []
         if self.frame is not None:
             self.draw(p)
+            if "_bwd" in self.frame.phase:
+                self.draw_bptt(p)
         p.end()
+
+    # ------------------------------------------------------------ backpropagation overlay
+    bptt_label = "BACKPROPAGATION · ‖∂L/∂h‖"
+
+    def draw_bptt(self, p: QPainter) -> None:
+        """Panel over the diagram during the backward pass: the gradient size reaching each
+        step (bars, filled from the last step back) and ∂L/∂h (and ∂L/∂c) of the current step."""
+        pal = self.pal
+        gn = self.frame.values.get("gn")
+        if gn is None:
+            gn = np.full(self.trace.meta.get("T", 1), np.nan)
+        gn = np.asarray(gn, dtype=float)
+        T = len(gn)
+        word = self.trace.meta.get("word", "")
+        violet = QColor("#B48CFF") if pal.name not in ("paper", "sepia") else QColor("#6A3FC0")
+        w, h = 560.0, 250.0
+        r = QRectF((self.VW - w) / 2, self.VH - h - 18, w, h)
+        p.setPen(QPen(violet, 1.6))
+        bg = QColor(pal.raised)
+        bg.setAlphaF(0.97)
+        p.setBrush(bg)
+        p.drawRoundedRect(r, 16, 16)
+        self.label(p, QRectF(r.x() + 18, r.y() + 10, w - 36, 18), self.bptt_label, 11, violet,
+                   Qt.AlignmentFlag.AlignLeft, QFont.Weight.DemiBold)
+        fin = gn[np.isfinite(gn)]
+        top = float(fin.max()) if fin.size else 1.0
+        base_y = r.y() + 150
+        bw = min(70.0, (w - 60) / max(1, T) - 14)
+        x0 = r.x() + (w - (T * (bw + 14) - 14)) / 2
+        cur = self.frame.t
+        for t in range(T):
+            x = x0 + t * (bw + 14)
+            track = QRectF(x, r.y() + 40, bw, 110)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(pal.surface2)
+            p.drawRoundedRect(track, 6, 6)
+            v = gn[t]
+            if v == v:
+                hh = max(3.0, 108 * v / (top + 1e-12))
+                c = QColor(violet)
+                if t != cur:
+                    c.setAlphaF(0.55)
+                p.setBrush(c)
+                p.drawRoundedRect(QRectF(x, base_y - hh, bw, hh), 6, 6)
+                self.label(p, QRectF(x - 10, r.y() + 24, bw + 20, 14), f"{v:.3f}", 10, pal.text, mono=True)
+            lab = f"h{t}" + (f" '{word[t]}'" if word and t < len(word) else "")
+            self.label(p, QRectF(x - 14, base_y + 4, bw + 28, 16), lab, 10.5,
+                        pal.text if t == cur else pal.muted, mono=True)
+        dh = self.frame.values.get("dh")
+        if dh is not None and self.frame.phase.endswith("_bwd"):
+            self.label(p, QRectF(r.x() + 18, r.y() + 182, 90, 18), f"∂L/∂h{cur}", 12, violet,
+                       Qt.AlignmentFlag.AlignLeft, mono=True)
+            self.vector(p, QRectF(r.x() + 110, r.y() + 180, 180, 22), dh, scale=max(1e-6, float(np.abs(dh).max())))
+            dc = self.frame.values.get("dc")
+            if dc is not None and self.trace.model == "lstm":
+                self.label(p, QRectF(r.x() + 300, r.y() + 182, 70, 18), f"∂L/∂c{cur}", 12, violet,
+                           Qt.AlignmentFlag.AlignLeft, mono=True)
+                self.vector(p, QRectF(r.x() + 370, r.y() + 180, 170, 22), dc,
+                            scale=max(1e-6, float(np.abs(dc).max())))
+        if self.frame.phase.endswith("_bwd_done"):
+            ratio = self.frame.extra.get("ratio", 0.0)
+            self.label(p, QRectF(r.x() + 18, r.y() + 184, w - 36, 22),
+                       f"‖∂L/∂h₀‖ / ‖∂L/∂h{T-1}‖ = {ratio:.3f}", 14, pal.text, weight=QFont.Weight.DemiBold, mono=True)
+        self.hit(r, "bptt", "backprop")
 
     def _draw_grid(self, p: QPainter) -> None:
         """Faint dot grid: the 'engineering paper' the diagrams sit on."""

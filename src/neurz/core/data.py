@@ -1,13 +1,16 @@
-"""Sample inputs and stored weights.
+"""Sample inputs and weights.
 
-Sequence models (RNN, LSTM, GRU) read the word "neurz" one letter at a time and
-try to predict the next letter: n→e, e→u, u→r, r→z. Each letter enters as a
-one-hot vector. The CNN looks at small 8×8 pictures of a vertical bar, a
-horizontal bar or a plus sign.
+Sequence models (RNN, LSTM, GRU, attention) read a word one letter at a time
+and predict the next letter; the default word is "neurz" (n→e, e→u, u→r, r→z).
+The vocabulary is the word's own letters in order of first appearance, so any
+word the student types works. Each letter enters as a one-hot vector.
 
-Trained weights live in ``weights.json`` (made by ``tools/train_weights.py``);
-"random" weights come from a seed so a student can compare an untrained network
-with a trained one.
+The CNN looks at small 8×8 pictures: a vertical bar, a horizontal bar, a plus
+sign, or a picture the student draws.
+
+Weights: the shipped ``weights.json`` holds trained weights for "neurz"; for any
+other word neurz trains the network in the app (autograd + Adam, a fraction of
+a second). "Random" weights come from a seed, to compare with an untrained net.
 """
 from __future__ import annotations
 
@@ -17,21 +20,39 @@ from importlib import resources
 
 import numpy as np
 
-VOCAB = ["n", "e", "u", "r", "z"]
+from . import nets
+
 WORD = "neurz"
-HIDDEN = 4
+VOCAB = ["n", "e", "u", "r", "z"]   # vocabulary of the default word
+HIDDEN = nets.HIDDEN
+SEQ_MODELS = ("rnn", "lstm", "gru", "attn")
 
 
-def one_hot(ch: str) -> np.ndarray:
-    v = np.zeros(len(VOCAB))
-    v[VOCAB.index(ch)] = 1.0
+def clean_word(word: str) -> str:
+    w = "".join(ch for ch in (word or "").lower() if ch.isalpha())[: nets.MAX_T + 1]
+    return w if len(w) >= 2 else WORD
+
+
+def vocab_for(word: str) -> list[str]:
+    out: list[str] = []
+    for ch in word:
+        if ch not in out:
+            out.append(ch)
+    return out
+
+
+def one_hot(ch: str, vocab: list[str] | None = None) -> np.ndarray:
+    vocab = vocab or VOCAB
+    v = np.zeros(len(vocab))
+    v[vocab.index(ch)] = 1.0
     return v
 
 
 def sequence(word: str = WORD):
     """Inputs (all letters but the last) and targets (all but the first)."""
-    xs = [one_hot(c) for c in word[:-1]]
-    ys = [VOCAB.index(c) for c in word[1:]]
+    vocab = vocab_for(word)
+    xs = [one_hot(c, vocab) for c in word[:-1]]
+    ys = [vocab.index(c) for c in word[1:]]
     return xs, ys
 
 
@@ -67,42 +88,38 @@ def _stored() -> dict:
     return json.loads(text)
 
 
-def _shapes(model: str) -> dict[str, tuple[int, ...]]:
-    V, H = len(VOCAB), HIDDEN
-    if model == "rnn":
-        return {"W_xh": (H, V), "W_hh": (H, H), "b_h": (H,), "W_hy": (V, H), "b_y": (V,)}
-    if model == "lstm":
-        s = {}
-        for g in "figo":
-            s[f"W_{g}"] = (H, H + V)
-            s[f"b_{g}"] = (H,)
-        s.update({"W_hy": (V, H), "b_y": (V,)})
-        return s
-    if model == "gru":
-        s = {}
-        for g in "rzh":
-            s[f"W_{g}"] = (H, H + V)
-            s[f"b_{g}"] = (H,)
-        s.update({"W_hy": (V, H), "b_y": (V,)})
-        return s
-    if model == "cnn":
-        return {"W_d": (len(CNN_CLASSES), 18), "b_d": (len(CNN_CLASSES),)}
-    raise ValueError(model)
+def _shapes(model: str, V: int | None = None):
+    return nets.shapes(model, V or len(VOCAB))
 
 
-def random_weights(model: str, seed: int = 7) -> dict[str, np.ndarray]:
-    rng = np.random.default_rng(seed)
-    out = {}
-    for k, shp in _shapes(model).items():
-        out[k] = np.zeros(shp) if k.startswith("b") else rng.normal(0, 0.6, shp)
-    return out
+def random_weights(model: str, seed: int = 7, word: str = WORD) -> dict[str, np.ndarray]:
+    V = len(vocab_for(word)) if model != "cnn" else 3
+    return nets.init(model, V, seed)
 
 
-def weights(model: str, trained: bool = True, seed: int = 7) -> dict[str, np.ndarray]:
+_trained_cache: dict[tuple[str, str], dict[str, np.ndarray]] = {}
+
+
+def trained_for_word(model: str, word: str, steps: int = 250) -> dict[str, np.ndarray]:
+    """Train a fresh network on ``word`` (cached for the session)."""
+    key = (model, word)
+    if key not in _trained_cache:
+        xs, ys = sequence(word)
+        W0 = nets.init(model, len(vocab_for(word)), seed=3)
+        W, _ = nets.train(model, W0, xs, ys, steps=steps, lr=0.05)
+        _trained_cache[key] = W
+    return {k: v.copy() for k, v in _trained_cache[key].items()}
+
+
+def weights(model: str, trained: bool = True, seed: int = 7, word: str = WORD) -> dict[str, np.ndarray]:
+    word = clean_word(word) if model != "cnn" else WORD
     if trained:
-        try:
-            raw = _stored()[model]
-            return {k: np.array(v, dtype=float) for k, v in raw.items()}
-        except (FileNotFoundError, KeyError):
-            pass
-    return random_weights(model, seed)
+        if model == "cnn" or word == WORD:
+            try:
+                raw = _stored()[model]
+                return {k: np.array(v, dtype=float) for k, v in raw.items()}
+            except (FileNotFoundError, KeyError):
+                pass
+        if model != "cnn":
+            return trained_for_word(model, word)
+    return random_weights(model, seed, word)

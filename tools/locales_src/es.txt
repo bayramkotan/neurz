@@ -1,0 +1,222 @@
+[ui]
+app_tagline|Redes neuronales, paso a paso
+attn_sub|Atención · núcleo del Transformer
+compare_title|Comparar
+follow|Seguir el paso
+compare_sub|Cuatro redes lado a lado
+input|ENTRADA
+word|Palabra
+word_hint|Escribe una palabra y pulsa Enter
+training|Entrenando la red con esta palabra…
+draw|Dibujar
+clear|Borrar
+custom|Tu dibujo
+bptt|Mostrar la retropropagación
+weights_btn|Pesos…
+train_btn|Entrenar…
+yours|Tuyos
+settings|Ajustes…
+menu_learn|&Aprender
+lesson|Lección de este modelo
+tab_explain|Explicación
+tab_lesson|Lección
+lesson_go|Mostrar en el diagrama
+next|Siguiente
+prev|Anterior
+quiz|PREGUNTA
+check|Comprobar
+right|¡Correcto!
+try_again|Inténtalo de nuevo
+theme_night|Noche
+theme_paper|Papel
+theme_dusk|Atardecer
+theme_fjord|Fiordo
+theme_oled|Negro total
+theme_sepia|Sepia
+theme_forest|Bosque
+theme_contrast|Alto contraste
+appearance|Apariencia
+playback|Reproducción
+ui_font|Fuente de la interfaz
+mono_font|Fuente de números y fórmulas
+ui_scale|Tamaño de la interfaz
+diagram_scale|Tamaño del texto del diagrama
+default_speed|Velocidad predeterminada
+reset_defaults|Restablecer
+close|Cerrar
+train_title|Entrenar la red
+steps|Pasos
+lr|Tasa de aprendizaje
+start_training|Entrenar
+reset_random|Empezar desde aleatorio
+use_weights|Usar estos pesos
+loss_curve|CURVA DE PÉRDIDA
+weights_title|Matrices de pesos
+weights_hint|Gira la rueda del ratón sobre una celda: el valor cambia y el diagrama y las predicciones se actualizan al instante.
+reset|Restablecer
+p_correct|probabilidad de la letra correcta
+grad_norm|gradiente que vuelve
+hidden|estado oculto
+explain_fallback|Esta explicación aún no está en este idioma; se muestra en inglés.
+bwd_panel|RETROPROPAGACIÓN · ‖∂L/∂h‖
+attention_matrix|matriz de atención A
+value|valor
+models|MODELOS
+concepts|CONCEPTOS
+rnn_sub|Recurrente · una memoria
+lstm_sub|Estado de celda + 3 puertas
+gru_sub|2 puertas · memoria ligera
+cnn_sub|Convolución · pooling
+weights|Pesos
+trained|Entrenados
+random|Aleatorios
+seed|Semilla
+sample|Ejemplo
+vertical|Barra vertical
+horizontal|Barra horizontal
+plus|Más (+)
+step|Paso
+speed|Velocidad
+loop|Bucle
+now|AHORA
+formula|OPERACIÓN
+explain|EXPLICACIÓN
+level_simple|Sencillo
+level_detail|Detallado
+level_math|Matemáticas
+related|Conceptos relacionados
+more|Más →
+click_hint|Haz clic en cualquier elemento del diagrama
+menu_file|&Archivo
+menu_view|&Ver
+menu_play|&Reproducción
+menu_model|&Modelo
+menu_help|A&yuda
+quit|Salir
+theme|Tema
+theme_dark|Noche
+theme_light|Papel
+language|Idioma
+show_left|Mostrar panel izquierdo
+show_right|Mostrar panel de explicación
+play_pause|Reproducir / Pausa
+step_fwd|Un paso adelante
+step_back|Un paso atrás
+to_start|Ir al inicio
+to_end|Ir al final
+faster|Más rápido
+slower|Más lento
+shortcuts|Atajos de teclado
+check_updates|Buscar actualizaciones
+about|Acerca de neurz
+guess|predicción
+target|objetivo
+correct|correcto
+wrong|incorrecto
+loss|pérdida
+class_vertical|vertical
+class_horizontal|horizontal
+class_plus|más
+
+[phases]
+rnn_start|Inicio|La red aún no ha leído ninguna letra. La memoria h₋₁ es todo ceros.
+rnn_input|Entrada · t={t}|La letra '{ch}' se convierte en un vector one-hot. La tarea: predecir la siguiente letra, '{nx}'.
+rnn_wx|Aporte de la entrada|La nueva letra se multiplica por W<sub>xh</sub>. Al ser one-hot, equivale a elegir la columna de '{ch}'.
+rnn_wh|Aporte de la memoria|El estado oculto anterior se multiplica por W<sub>hh</sub>; así cuenta lo leído antes.
+rnn_sum|Suma + sesgo|Se suman los dos aportes y el sesgo b. a<sub>{t}</sub> es el valor en bruto.
+rnn_tanh|Compresión con tanh|tanh lleva el valor a −1…+1. Es la nueva memoria h<sub>{t}</sub>.
+rnn_output|Predicción|La memoria se convierte en puntuaciones con W<sub>hy</sub> y en probabilidades con softmax. La barra más larga es la predicción.
+rnn_done|Fin|Todas las letras leídas. La pérdida mide qué poca probabilidad dio la red a las letras correctas.
+lstm_start|Inicio|El estado de celda c y el estado oculto h son cero. El cuaderno está vacío.
+lstm_input|Entrada · t={t}|'{ch}' entra en la celda; por la izquierda llega el estado oculto anterior. Objetivo: '{nx}'.
+lstm_concat|Concatenación|h y x forman un vector de 9 números que leen las cuatro puertas.
+lstm_forget|Puerta de olvido|Se calcula f: para cada casilla, cuánto de lo viejo se queda (0 = borrar, 1 = guardar).
+lstm_input_gate|Puerta de entrada|Se calcula i: cuánto de lo nuevo se escribe en cada casilla.
+lstm_candidate|Memoria candidata|Se calcula c̃: notas nuevas propuestas (−1…+1).
+lstm_forget_mul|Se aplica el olvido|El estado de celda viejo se multiplica elemento a elemento por f; las casillas con la puerta cerrada se borran.
+lstm_input_mul|Lo que se escribe|i ⊙ c̃: solo queda lo que permite la puerta de entrada.
+lstm_cell_update|Se actualiza la celda|Notas viejas restantes + notas nuevas. El nuevo c<sub>{t}</sub> fluye a la derecha.
+lstm_output_gate|Puerta de salida|Se calcula o: cuánto del cuaderno se dice en voz alta.
+lstm_hidden|Nuevo estado oculto|c<sub>{t}</sub> pasa por tanh y se multiplica por o; h<sub>{t}</sub> va a la derecha y hacia arriba.
+lstm_output|Predicción|h<sub>{t}</sub> se convierte en probabilidades de letras.
+lstm_done|Fin|Todas las letras leídas.
+gru_start|Inicio|El estado oculto h es cero.
+gru_input|Entrada · t={t}|'{ch}' entra en la celda. Objetivo: '{nx}'.
+gru_concat|Concatenación|h y x se unen; las dos puertas los leen.
+gru_reset|Puerta de reinicio|Se calcula r: cuánto pasado se usa para el candidato.
+gru_update|Puerta de actualización|Se calcula z: la mezcla entre lo viejo y lo nuevo.
+gru_reset_mul|Se filtra el pasado|h ⊙ r: el pasado para el candidato pasa por la puerta de reinicio.
+gru_candidate|Estado candidato|Con el pasado filtrado y la nueva letra se obtiene h̃.
+gru_mix|Mezcla|(1−z) de lo viejo más z de lo nuevo: el nuevo h<sub>{t}</sub>.
+gru_output|Predicción|h<sub>{t}</sub> se convierte en probabilidades de letras.
+gru_done|Fin|Todas las letras leídas.
+cnn_start|Imagen de entrada|Una imagen de 8×8. Claro = 1, oscuro = 0.
+cnn_kernels|Núcleos|Dos plantillas 3×3: una busca líneas verticales y otra horizontales.
+cnn_conv|Convolución · ({r}, {c})|La ventana está en ({r}, {c}). Nueve píxeles se multiplican por la plantilla, se suman y se escriben en el mapa.
+cnn_relu|ReLU|Los valores negativos de los mapas pasan a cero.
+cnn_pool|Max-pooling · ({r}, {c})|Se queda el mayor valor de cada bloque 2×2; el mapa se reduce a la mitad.
+cnn_flatten|Aplanado|Los dos mapas 3×3 se convierten en una lista de 18 números.
+cnn_dense|Capa densa|Cada uno de los 18 números vota, con un peso, por las tres clases.
+cnn_softmax|Resultado|Las puntuaciones se vuelven probabilidades. La barra más larga es la decisión.
+attn_start|Inicio|Cada letra podrá mirar todas las letras anteriores.
+attn_embed|Incrustación · t={t}|'{ch}' se convierte en su vector aprendido y se le suma el vector de posición P[{t}].
+attn_qkv|Consulta, clave, valor|De x<sub>{t}</sub> salen tres vectores: qué busca (q), cómo se presenta (k), qué entrega (v).
+attn_scores|Puntuaciones|q<sub>{t}</sub> se compara con cada clave de 0 a {t}; el futuro está enmascarado.
+attn_softmax|Pesos de atención|Softmax convierte las puntuaciones en porcentajes; se llena la fila {t} de la tabla.
+attn_mix|Suma ponderada|Los valores se suman según la atención: o<sub>{t}</sub>.
+attn_output|Predicción|o<sub>{t}</sub> + x<sub>{t}</sub> se convierte en probabilidades. Objetivo: '{nx}'.
+attn_done|Fin|Cada fila de la tabla muestra cómo una letra mira el pasado.
+cmp_start|Comparación|La misma palabra entra en cuatro redes. Cada fila es un modelo.
+cmp_step|Paso t={t}|Tras leer '{ch}', ¿qué tan seguro está cada modelo de '{nx}'?
+bwd_start|Empieza la retropropagación|El error en las salidas (p − objetivo) se envía hacia atrás. Observa cómo la señal retrocede en el tiempo.
+bwd|Retropropagación · t={t}|∂L/∂h<sub>{t}</sub>: la suma de las señales de error de la salida de este paso y del paso siguiente. La barra violeta muestra su tamaño.
+bwd_done|El gradiente llegó al inicio|Compara las barras: si se encogen hacia el inicio, la señal se apaga (gradiente que se desvanece).
+
+[concepts]
+rnn|RNN · Red neuronal recurrente
+lstm|LSTM · Memoria a largo y corto plazo
+gru|GRU · Unidad recurrente con puertas
+cnn|CNN · Red neuronal convolucional
+one_hot|Codificación one-hot
+hidden_state|Estado oculto (h)
+timestep|Paso de tiempo (t)
+unrolling|Despliegue en el tiempo
+weights_xh|Pesos de entrada (W_xh)
+weights_hh|Pesos recurrentes (W_hh)
+weights_hy|Pesos de salida (W_hy)
+bias|Sesgo (b) y suma
+tanh|Activación tanh
+sigmoid|Sigmoide (σ)
+softmax|Softmax y predicción
+loss|Pérdida
+vanishing_gradient|Gradiente que se desvanece
+concat|Concatenación [h, x]
+hadamard|Producto elemento a elemento (⊙)
+cell_state|Estado de celda (c)
+forget_gate|Puerta de olvido (f)
+input_gate|Puerta de entrada (i)
+candidate|Memoria candidata (c̃)
+output_gate|Puerta de salida (o)
+reset_gate|Puerta de reinicio (r)
+update_gate|Puerta de actualización (z)
+gru_candidate|Candidato GRU (h̃)
+gru_mix|Mezcla: nuevo estado oculto
+input_image|Imagen de entrada
+kernel|Núcleo / filtro (K)
+convolution|Convolución
+receptive_field|Campo receptivo (ventana)
+feature_map|Mapa de características (F)
+relu|ReLU
+maxpool|Max-pooling
+flatten|Aplanado
+dense|Capa densa
+backprop|Retropropagación (BPTT)
+training|Entrenamiento
+attention|Atención (autoatención)
+embedding|Incrustación + posición
+qkv|Consulta, clave, valor (q, k, v)
+attention_scores|Puntuaciones de atención
+attention_weights|Pesos de atención (A)
+attention_mix|Suma ponderada (o)
+compare|Comparación
+draw_input|Tu dibujo

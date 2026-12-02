@@ -41,7 +41,7 @@ def test_window_builds_and_plays(tmp_path):
     s["lang"] = "en"
     w = MainWindow(s)
     w.show()
-    for m in ("rnn", "lstm", "gru", "cnn"):
+    for m in ("rnn", "lstm", "gru", "attn", "cnn", "compare"):
         w.select_model(m)
         n = len(w.trace)
         for i in range(n):
@@ -50,8 +50,20 @@ def test_window_builds_and_plays(tmp_path):
         assert w.player.index == n - 1
         w.player.step(-1)
         assert w.player.index == n - 2
-    w.set_theme("paper")
-    w.set_lang("tr")
-    assert w.phase_title.text()
+    for name in ("paper", "dusk", "fjord", "oled", "sepia", "forest", "contrast", "night"):
+        w.set_theme(name)
+    for code in ("de", "ar", "zh", "tr"):
+        w.set_lang(code)
+        assert w.phase_title.text()
+    w.select_model("gru")
+    w.word.setText("kelebek")
+    w._word_entered()
+    assert w.trace.meta["word"] == "kelebek"
+    W = {k: v * 0.5 for k, v in w.current_weights().items()}
+    w._use_weights(W)
+    assert w.btn_yours.isChecked()
+    w.select_model("cnn")
+    w.sample.setCurrentIndex(3)
+    assert w.trace.meta["sample"] == "custom"
     w.close()
     assert (tmp_path / "s.json").exists()

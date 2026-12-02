@@ -1,0 +1,222 @@
+[ui]
+app_tagline|神经网络，一步一步看
+attn_sub|注意力 · Transformer 核心
+compare_title|对比
+follow|跟随当前步骤
+compare_sub|四个网络并排对比
+input|输入
+word|单词
+word_hint|输入一个单词，按回车
+training|正在用这个单词训练网络…
+draw|绘制
+clear|清空
+custom|你的图画
+bptt|显示反向传播
+weights_btn|权重…
+train_btn|训练…
+yours|你的
+settings|设置…
+menu_learn|学习(&L)
+lesson|本模型的课程
+tab_explain|讲解
+tab_lesson|课程
+lesson_go|在图中显示
+next|下一步
+prev|上一步
+quiz|问题
+check|检查
+right|正确！
+try_again|再试一次
+theme_night|夜色
+theme_paper|纸张
+theme_dusk|暮色
+theme_fjord|峡湾
+theme_oled|纯黑
+theme_sepia|旧照
+theme_forest|森林
+theme_contrast|高对比度
+appearance|外观
+playback|播放
+ui_font|界面字体
+mono_font|数字与公式字体
+ui_scale|界面大小
+diagram_scale|图中文字大小
+default_speed|默认速度
+reset_defaults|恢复默认
+close|关闭
+train_title|训练网络
+steps|步数
+lr|学习率
+start_training|训练
+reset_random|从随机权重开始
+use_weights|使用这些权重
+loss_curve|损失曲线
+weights_title|权重矩阵
+weights_hint|在格子上滚动鼠标滚轮：数值改变，图示和预测立即更新。
+reset|重置
+p_correct|正确字母的概率
+grad_norm|回传的梯度
+hidden|隐藏状态
+explain_fallback|该讲解尚无此语言版本，显示英文。
+bwd_panel|反向传播 · ‖∂L/∂h‖
+attention_matrix|注意力矩阵 A
+value|值
+models|模型
+concepts|概念
+rnn_sub|循环 · 单一记忆
+lstm_sub|细胞状态 + 3 个门
+gru_sub|2 个门 · 精简记忆
+cnn_sub|卷积 · 池化
+weights|权重
+trained|已训练
+random|随机
+seed|种子
+sample|样例
+vertical|竖线
+horizontal|横线
+plus|加号 (+)
+step|步骤
+speed|速度
+loop|循环播放
+now|当前
+formula|运算
+explain|讲解
+level_simple|简单
+level_detail|详细
+level_math|数学
+related|相关概念
+more|更多 →
+click_hint|点击图中的任意元素
+menu_file|文件(&F)
+menu_view|视图(&V)
+menu_play|播放(&P)
+menu_model|模型(&M)
+menu_help|帮助(&H)
+quit|退出
+theme|主题
+theme_dark|夜色
+theme_light|纸张
+language|语言
+show_left|显示左侧面板
+show_right|显示讲解面板
+play_pause|播放 / 暂停
+step_fwd|前进一步
+step_back|后退一步
+to_start|回到开头
+to_end|跳到结尾
+faster|加快
+slower|减慢
+shortcuts|键盘快捷键
+check_updates|检查更新
+about|关于 neurz
+guess|预测
+target|目标
+correct|正确
+wrong|错误
+loss|损失
+class_vertical|竖线
+class_horizontal|横线
+class_plus|加号
+
+[phases]
+rnn_start|开始|网络还没有读任何字母。记忆 h₋₁ 全为零。
+rnn_input|输入 · t={t}|字母 '{ch}' 被转换成 one-hot 向量。任务：预测下一个字母 '{nx}'。
+rnn_wx|输入的贡献|新字母乘以 W<sub>xh</sub>。因为是 one-hot，这就等于取出 '{ch}' 对应的那一列。
+rnn_wh|记忆的贡献|上一步的隐藏状态乘以 W<sub>hh</sub>，网络由此考虑之前读过的内容。
+rnn_sum|求和 + 偏置|两部分贡献与偏置 b 相加。a<sub>{t}</sub> 是尚未压缩的原始值。
+rnn_tanh|tanh 压缩|tanh 把数值压到 −1…+1 之间，这就是新的记忆 h<sub>{t}</sub>。
+rnn_output|预测|记忆经 W<sub>hy</sub> 变成分数，再经 softmax 变成概率。最长的柱子就是预测。
+rnn_done|完成|所有字母都已读完。损失衡量网络给正确字母的概率有多低。
+lstm_start|开始|细胞状态 c 和隐藏状态 h 为零，笔记本是空的。
+lstm_input|输入 · t={t}|'{ch}' 进入细胞，上一步的隐藏状态从左边进来。目标：'{nx}'。
+lstm_concat|拼接|h 和 x 拼成一个 9 维向量，四个门都读取它。
+lstm_forget|遗忘门|计算 f：每个记忆格保留多少旧内容（0 = 擦除，1 = 保留）。
+lstm_input_gate|输入门|计算 i：新信息写入每个格子的强度。
+lstm_candidate|候选记忆|计算 c̃：准备写入的新笔记（−1…+1）。
+lstm_forget_mul|执行遗忘|旧细胞状态与 f 逐元素相乘，门关闭的格子被擦除。
+lstm_input_mul|要写入的内容|i ⊙ c̃：候选内容只保留输入门允许的部分。
+lstm_cell_update|更新细胞状态|剩下的旧笔记加上新笔记，新的 c<sub>{t}</sub> 向右流动。
+lstm_output_gate|输出门|计算 o：笔记本里有多少要说出来。
+lstm_hidden|新的隐藏状态|c<sub>{t}</sub> 经过 tanh 后乘以 o；h<sub>{t}</sub> 既向右也向上传递。
+lstm_output|预测|h<sub>{t}</sub> 变成各字母的概率。
+lstm_done|完成|所有字母都已读完。
+gru_start|开始|隐藏状态 h 为零。
+gru_input|输入 · t={t}|'{ch}' 进入细胞。目标：'{nx}'。
+gru_concat|拼接|h 和 x 拼在一起，两个门都读取它。
+gru_reset|重置门|计算 r：计算候选时使用多少过去的信息。
+gru_update|更新门|计算 z：新旧之间的混合比例。
+gru_reset_mul|过滤过去|h ⊙ r：用于候选的过去信息经过重置门过滤。
+gru_candidate|候选状态|由过滤后的过去和新字母算出 h̃。
+gru_mix|混合|(1−z) 的旧状态加上 z 的新候选：新的 h<sub>{t}</sub>。
+gru_output|预测|h<sub>{t}</sub> 变成各字母的概率。
+gru_done|完成|所有字母都已读完。
+cnn_start|输入图像|一张 8×8 的图。亮 = 1，暗 = 0。
+cnn_kernels|卷积核|两个 3×3 模板：一个找竖线，一个找横线。
+cnn_conv|卷积 · ({r}, {c})|窗口位于 ({r}, {c})。九个像素与模板相乘、求和并写入特征图。
+cnn_relu|ReLU|特征图中的负值被置零。
+cnn_pool|最大池化 · ({r}, {c})|每个 2×2 块只保留最大值，特征图缩小一半。
+cnn_flatten|展平|两张 3×3 的图排成 18 个数的列表。
+cnn_dense|全连接层|18 个数各自带权重为三个类别投票。
+cnn_softmax|结果|分数变成概率，最长的柱子就是网络的判断。
+attn_start|开始|每个字母都可以看所有之前的字母。
+attn_embed|嵌入 · t={t}|'{ch}' 变成学到的向量，再加上位置向量 P[{t}]。
+attn_qkv|查询、键、值|由 x<sub>{t}</sub> 生成三个向量：它在找什么 (q)、如何介绍自己 (k)、能提供什么 (v)。
+attn_scores|分数|q<sub>{t}</sub> 与 0 到 {t} 的每个键比较；未来被遮住。
+attn_softmax|注意力权重|softmax 把分数变成百分比；表格的第 {t} 行被填满。
+attn_mix|加权求和|值向量按注意力比例相加：o<sub>{t}</sub>。
+attn_output|预测|o<sub>{t}</sub> + x<sub>{t}</sub> 变成概率。目标：'{nx}'。
+attn_done|完成|表格的每一行显示一个字母如何看待过去。
+cmp_start|对比|同一个单词输入四个网络，每一行是一个模型。
+cmp_step|步骤 t={t}|读完 '{ch}' 后，每个模型对 '{nx}' 有多确定？
+bwd_start|开始反向传播|输出端的误差 (p − 目标) 被向后传递。观察信号如何沿时间倒流。
+bwd|反向传播 · t={t}|∂L/∂h<sub>{t}</sub>：来自本步输出和下一步的误差信号之和。紫色柱子表示它的大小。
+bwd_done|梯度到达开头|比较各柱子：如果越靠近开头越小，说明信号在衰减（梯度消失）。
+
+[concepts]
+rnn|RNN · 循环神经网络
+lstm|LSTM · 长短期记忆
+gru|GRU · 门控循环单元
+cnn|CNN · 卷积神经网络
+one_hot|One-hot 编码
+hidden_state|隐藏状态 (h)
+timestep|时间步 (t)
+unrolling|按时间展开
+weights_xh|输入权重 (W_xh)
+weights_hh|循环权重 (W_hh)
+weights_hy|输出权重 (W_hy)
+bias|偏置 (b) 与求和
+tanh|tanh 激活
+sigmoid|Sigmoid (σ)
+softmax|Softmax 与预测
+loss|损失
+vanishing_gradient|梯度消失
+concat|拼接 [h, x]
+hadamard|逐元素乘积 (⊙)
+cell_state|细胞状态 (c)
+forget_gate|遗忘门 (f)
+input_gate|输入门 (i)
+candidate|候选记忆 (c̃)
+output_gate|输出门 (o)
+reset_gate|重置门 (r)
+update_gate|更新门 (z)
+gru_candidate|GRU 候选 (h̃)
+gru_mix|混合：新的隐藏状态
+input_image|输入图像
+kernel|卷积核 / 滤波器 (K)
+convolution|卷积
+receptive_field|感受野（窗口）
+feature_map|特征图 (F)
+relu|ReLU
+maxpool|最大池化
+flatten|展平
+dense|全连接层
+backprop|反向传播 (BPTT)
+training|训练
+attention|注意力（自注意力）
+embedding|嵌入 + 位置
+qkv|查询、键、值 (q, k, v)
+attention_scores|注意力分数
+attention_weights|注意力权重 (A)
+attention_mix|加权求和 (o)
+compare|对比
+draw_input|你的图画

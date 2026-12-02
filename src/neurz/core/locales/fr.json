@@ -1,0 +1,499 @@
+{
+ "ui": {
+  "app_tagline": "Les réseaux de neurones, pas à pas",
+  "attn_sub": "Attention · cœur du Transformer",
+  "compare_title": "Comparer",
+  "follow": "Suivre l'étape",
+  "compare_sub": "Quatre réseaux côte à côte",
+  "input": "ENTRÉE",
+  "word": "Mot",
+  "word_hint": "Tapez un mot, puis Entrée",
+  "training": "Entraînement du réseau sur ce mot…",
+  "draw": "Dessiner",
+  "clear": "Effacer",
+  "custom": "Votre dessin",
+  "bptt": "Montrer la rétropropagation",
+  "weights_btn": "Poids…",
+  "train_btn": "Entraîner…",
+  "yours": "Les vôtres",
+  "settings": "Paramètres…",
+  "menu_learn": "&Apprendre",
+  "lesson": "Leçon de ce modèle",
+  "tab_explain": "Explication",
+  "tab_lesson": "Leçon",
+  "lesson_go": "Montrer dans le schéma",
+  "next": "Suivant",
+  "prev": "Précédent",
+  "quiz": "QUESTION",
+  "check": "Vérifier",
+  "right": "Exact !",
+  "try_again": "Réessayez",
+  "theme_night": "Nuit",
+  "theme_paper": "Papier",
+  "theme_dusk": "Crépuscule",
+  "theme_fjord": "Fjord",
+  "theme_oled": "Noir total",
+  "theme_sepia": "Sépia",
+  "theme_forest": "Forêt",
+  "theme_contrast": "Contraste élevé",
+  "appearance": "Apparence",
+  "playback": "Lecture",
+  "ui_font": "Police de l'interface",
+  "mono_font": "Police des nombres et formules",
+  "ui_scale": "Taille de l'interface",
+  "diagram_scale": "Taille du texte du schéma",
+  "default_speed": "Vitesse par défaut",
+  "reset_defaults": "Valeurs par défaut",
+  "close": "Fermer",
+  "train_title": "Entraîner le réseau",
+  "steps": "Étapes",
+  "lr": "Taux d'apprentissage",
+  "start_training": "Entraîner",
+  "reset_random": "Repartir de l'aléatoire",
+  "use_weights": "Utiliser ces poids",
+  "loss_curve": "COURBE DE PERTE",
+  "weights_title": "Matrices de poids",
+  "weights_hint": "Tournez la molette sur une case : la valeur change, le schéma et les prédictions se mettent à jour aussitôt.",
+  "reset": "Réinitialiser",
+  "p_correct": "probabilité de la bonne lettre",
+  "grad_norm": "gradient qui revient",
+  "hidden": "état caché",
+  "explain_fallback": "Cette explication n'existe pas encore dans cette langue ; l'anglais est affiché.",
+  "bwd_panel": "RÉTROPROPAGATION · ‖∂L/∂h‖",
+  "attention_matrix": "matrice d'attention A",
+  "value": "valeur",
+  "models": "MODÈLES",
+  "concepts": "NOTIONS",
+  "rnn_sub": "Récurrent · une mémoire",
+  "lstm_sub": "État de cellule + 3 portes",
+  "gru_sub": "2 portes · mémoire légère",
+  "cnn_sub": "Convolution · pooling",
+  "weights": "Poids",
+  "trained": "Entraînés",
+  "random": "Aléatoires",
+  "seed": "Graine",
+  "sample": "Exemple",
+  "vertical": "Barre verticale",
+  "horizontal": "Barre horizontale",
+  "plus": "Plus (+)",
+  "step": "Étape",
+  "speed": "Vitesse",
+  "loop": "Boucle",
+  "now": "MAINTENANT",
+  "formula": "OPÉRATION",
+  "explain": "EXPLICATION",
+  "level_simple": "Simple",
+  "level_detail": "Détaillé",
+  "level_math": "Maths",
+  "related": "Notions liées",
+  "more": "Plus →",
+  "click_hint": "Cliquez sur un élément du schéma",
+  "menu_file": "&Fichier",
+  "menu_view": "&Affichage",
+  "menu_play": "&Lecture",
+  "menu_model": "&Modèle",
+  "menu_help": "Aid&e",
+  "quit": "Quitter",
+  "theme": "Thème",
+  "theme_dark": "Nuit",
+  "theme_light": "Papier",
+  "language": "Langue",
+  "show_left": "Afficher le panneau gauche",
+  "show_right": "Afficher le panneau d'explication",
+  "play_pause": "Lecture / Pause",
+  "step_fwd": "Étape suivante",
+  "step_back": "Étape précédente",
+  "to_start": "Aller au début",
+  "to_end": "Aller à la fin",
+  "faster": "Plus vite",
+  "slower": "Plus lent",
+  "shortcuts": "Raccourcis clavier",
+  "check_updates": "Rechercher des mises à jour",
+  "about": "À propos de neurz",
+  "guess": "prédiction",
+  "target": "cible",
+  "correct": "juste",
+  "wrong": "faux",
+  "loss": "perte",
+  "class_vertical": "vertical",
+  "class_horizontal": "horizontal",
+  "class_plus": "plus"
+ },
+ "phases": {
+  "rnn_start": [
+   "Début",
+   "Le réseau n'a encore lu aucune lettre. La mémoire h₋₁ est entièrement nulle."
+  ],
+  "rnn_input": [
+   "Entrée · t={t}",
+   "La lettre '{ch}' devient un vecteur one-hot. La tâche : prédire la lettre suivante, '{nx}'."
+  ],
+  "rnn_wx": [
+   "Apport de l'entrée",
+   "La nouvelle lettre est multipliée par W<sub>xh</sub>. En one-hot, cela revient à choisir la colonne de '{ch}'."
+  ],
+  "rnn_wh": [
+   "Apport de la mémoire",
+   "L'état caché précédent est multiplié par W<sub>hh</sub> : le réseau tient compte de ce qu'il a déjà lu."
+  ],
+  "rnn_sum": [
+   "Somme + biais",
+   "Les deux apports et le biais b sont additionnés. a<sub>{t}</sub> est la valeur brute."
+  ],
+  "rnn_tanh": [
+   "Écrasement par tanh",
+   "tanh ramène la valeur dans −1…+1. C'est la nouvelle mémoire h<sub>{t}</sub>."
+  ],
+  "rnn_output": [
+   "Prédiction",
+   "La mémoire devient des scores via W<sub>hy</sub>, puis des probabilités via softmax. La plus longue barre est la prédiction."
+  ],
+  "rnn_done": [
+   "Terminé",
+   "Toutes les lettres sont lues. La perte mesure le peu de probabilité donné aux bonnes lettres."
+  ],
+  "lstm_start": [
+   "Début",
+   "L'état de cellule c et l'état caché h sont nuls. Le carnet est vide."
+  ],
+  "lstm_input": [
+   "Entrée · t={t}",
+   "'{ch}' entre dans la cellule ; l'état caché précédent arrive par la gauche. Cible : '{nx}'."
+  ],
+  "lstm_concat": [
+   "Concaténation",
+   "h et x forment un vecteur de 9 nombres, lu par les quatre portes."
+  ],
+  "lstm_forget": [
+   "Porte d'oubli",
+   "f est calculée : pour chaque case, la part de l'ancien à garder (0 = effacer, 1 = garder)."
+  ],
+  "lstm_input_gate": [
+   "Porte d'entrée",
+   "i est calculée : à quel point le nouveau est écrit dans chaque case."
+  ],
+  "lstm_candidate": [
+   "Mémoire candidate",
+   "c̃ est calculée : les nouvelles notes proposées (−1…+1)."
+  ],
+  "lstm_forget_mul": [
+   "Oubli appliqué",
+   "L'ancien état de cellule est multiplié élément par élément par f ; les cases à porte fermée s'effacent."
+  ],
+  "lstm_input_mul": [
+   "Ce qui sera écrit",
+   "i ⊙ c̃ : seule la part autorisée par la porte d'entrée reste."
+  ],
+  "lstm_cell_update": [
+   "Mise à jour de la cellule",
+   "Anciennes notes restantes + nouvelles notes. Le nouveau c<sub>{t}</sub> part vers la droite."
+  ],
+  "lstm_output_gate": [
+   "Porte de sortie",
+   "o est calculée : ce que le carnet dit à voix haute."
+  ],
+  "lstm_hidden": [
+   "Nouvel état caché",
+   "c<sub>{t}</sub> passe par tanh puis est multiplié par o ; h<sub>{t}</sub> part à droite et vers le haut."
+  ],
+  "lstm_output": [
+   "Prédiction",
+   "h<sub>{t}</sub> devient des probabilités de lettres."
+  ],
+  "lstm_done": [
+   "Terminé",
+   "Toutes les lettres sont lues."
+  ],
+  "gru_start": [
+   "Début",
+   "L'état caché h est nul."
+  ],
+  "gru_input": [
+   "Entrée · t={t}",
+   "'{ch}' entre dans la cellule. Cible : '{nx}'."
+  ],
+  "gru_concat": [
+   "Concaténation",
+   "h et x sont réunis ; les deux portes les lisent."
+  ],
+  "gru_reset": [
+   "Porte de réinitialisation",
+   "r est calculée : quelle part du passé sert au candidat."
+  ],
+  "gru_update": [
+   "Porte de mise à jour",
+   "z est calculée : le mélange entre ancien et nouveau."
+  ],
+  "gru_reset_mul": [
+   "Filtrage du passé",
+   "h ⊙ r : le passé utilisé pour le candidat est filtré."
+  ],
+  "gru_candidate": [
+   "État candidat",
+   "Le passé filtré et la nouvelle lettre donnent h̃."
+  ],
+  "gru_mix": [
+   "Mélange",
+   "(1−z) d'ancien plus z de nouveau : le nouvel h<sub>{t}</sub>."
+  ],
+  "gru_output": [
+   "Prédiction",
+   "h<sub>{t}</sub> devient des probabilités de lettres."
+  ],
+  "gru_done": [
+   "Terminé",
+   "Toutes les lettres sont lues."
+  ],
+  "cnn_start": [
+   "Image d'entrée",
+   "Une image 8×8. Clair = 1, sombre = 0."
+  ],
+  "cnn_kernels": [
+   "Noyaux",
+   "Deux gabarits 3×3 : l'un cherche des traits verticaux, l'autre horizontaux."
+  ],
+  "cnn_conv": [
+   "Convolution · ({r}, {c})",
+   "La fenêtre est en ({r}, {c}). Neuf pixels sont multipliés par le gabarit, additionnés et écrits dans la carte."
+  ],
+  "cnn_relu": [
+   "ReLU",
+   "Les valeurs négatives des cartes passent à zéro."
+  ],
+  "cnn_pool": [
+   "Max-pooling · ({r}, {c})",
+   "La plus grande valeur de chaque bloc 2×2 est gardée ; la carte est divisée par deux."
+  ],
+  "cnn_flatten": [
+   "Aplatissement",
+   "Les deux cartes 3×3 deviennent une liste de 18 nombres."
+  ],
+  "cnn_dense": [
+   "Couche dense",
+   "Chacun des 18 nombres vote, avec un poids, pour les trois classes."
+  ],
+  "cnn_softmax": [
+   "Résultat",
+   "Les scores deviennent des probabilités. La plus longue barre est la décision."
+  ],
+  "attn_start": [
+   "Début",
+   "Chaque lettre pourra regarder toutes les lettres précédentes."
+  ],
+  "attn_embed": [
+   "Plongement · t={t}",
+   "'{ch}' devient son vecteur appris, auquel on ajoute le vecteur de position P[{t}]."
+  ],
+  "attn_qkv": [
+   "Requête, clé, valeur",
+   "Trois vecteurs naissent de x<sub>{t}</sub> : ce qu'il cherche (q), comment il se présente (k), ce qu'il transmet (v)."
+  ],
+  "attn_scores": [
+   "Scores",
+   "q<sub>{t}</sub> est comparé à chaque clé de 0 à {t} ; le futur est masqué."
+  ],
+  "attn_softmax": [
+   "Poids d'attention",
+   "Softmax change les scores en pourcentages ; la ligne {t} du tableau se remplit."
+  ],
+  "attn_mix": [
+   "Somme pondérée",
+   "Les valeurs sont additionnées selon l'attention : o<sub>{t}</sub>."
+  ],
+  "attn_output": [
+   "Prédiction",
+   "o<sub>{t}</sub> + x<sub>{t}</sub> devient des probabilités. Cible : '{nx}'."
+  ],
+  "attn_done": [
+   "Terminé",
+   "Chaque ligne du tableau montre comment une lettre regarde le passé."
+  ],
+  "cmp_start": [
+   "Comparaison",
+   "Le même mot entre dans quatre réseaux. Chaque ligne est un modèle."
+  ],
+  "cmp_step": [
+   "Étape t={t}",
+   "Après '{ch}', à quel point chaque modèle est-il sûr de '{nx}' ?"
+  ],
+  "rnn_bwd_start": [
+   "Début de la rétropropagation",
+   "L'erreur en sortie (p − cible) est renvoyée vers l'arrière. Regardez le signal remonter le temps."
+  ],
+  "lstm_bwd_start": [
+   "Début de la rétropropagation",
+   "L'erreur en sortie (p − cible) est renvoyée vers l'arrière. Regardez le signal remonter le temps."
+  ],
+  "gru_bwd_start": [
+   "Début de la rétropropagation",
+   "L'erreur en sortie (p − cible) est renvoyée vers l'arrière. Regardez le signal remonter le temps."
+  ],
+  "rnn_bwd": [
+   "Rétropropagation · t={t}",
+   "∂L/∂h<sub>{t}</sub> : la somme des signaux d'erreur venant de la sortie de cette étape et de l'étape suivante. La barre violette montre sa taille."
+  ],
+  "lstm_bwd": [
+   "Rétropropagation · t={t}",
+   "∂L/∂h<sub>{t}</sub> : la somme des signaux d'erreur venant de la sortie de cette étape et de l'étape suivante. La barre violette montre sa taille."
+  ],
+  "gru_bwd": [
+   "Rétropropagation · t={t}",
+   "∂L/∂h<sub>{t}</sub> : la somme des signaux d'erreur venant de la sortie de cette étape et de l'étape suivante. La barre violette montre sa taille."
+  ],
+  "rnn_bwd_done": [
+   "Le gradient a atteint le début",
+   "Comparez les barres : si elles rétrécissent vers le début, le signal s'éteint (gradient évanescent)."
+  ],
+  "lstm_bwd_done": [
+   "Le gradient a atteint le début",
+   "Comparez les barres : si elles rétrécissent vers le début, le signal s'éteint (gradient évanescent)."
+  ],
+  "gru_bwd_done": [
+   "Le gradient a atteint le début",
+   "Comparez les barres : si elles rétrécissent vers le début, le signal s'éteint (gradient évanescent)."
+  ]
+ },
+ "concepts": {
+  "rnn": {
+   "title": "RNN · Réseau de neurones récurrent"
+  },
+  "lstm": {
+   "title": "LSTM · Mémoire à long et court terme"
+  },
+  "gru": {
+   "title": "GRU · Unité récurrente à portes"
+  },
+  "cnn": {
+   "title": "CNN · Réseau de neurones convolutif"
+  },
+  "one_hot": {
+   "title": "Encodage one-hot"
+  },
+  "hidden_state": {
+   "title": "État caché (h)"
+  },
+  "timestep": {
+   "title": "Pas de temps (t)"
+  },
+  "unrolling": {
+   "title": "Déroulement dans le temps"
+  },
+  "weights_xh": {
+   "title": "Poids d'entrée (W_xh)"
+  },
+  "weights_hh": {
+   "title": "Poids récurrents (W_hh)"
+  },
+  "weights_hy": {
+   "title": "Poids de sortie (W_hy)"
+  },
+  "bias": {
+   "title": "Biais (b) et somme"
+  },
+  "tanh": {
+   "title": "Activation tanh"
+  },
+  "sigmoid": {
+   "title": "Sigmoïde (σ)"
+  },
+  "softmax": {
+   "title": "Softmax et prédiction"
+  },
+  "loss": {
+   "title": "Perte"
+  },
+  "vanishing_gradient": {
+   "title": "Gradient évanescent"
+  },
+  "concat": {
+   "title": "Concaténation [h, x]"
+  },
+  "hadamard": {
+   "title": "Produit élément par élément (⊙)"
+  },
+  "cell_state": {
+   "title": "État de cellule (c)"
+  },
+  "forget_gate": {
+   "title": "Porte d'oubli (f)"
+  },
+  "input_gate": {
+   "title": "Porte d'entrée (i)"
+  },
+  "candidate": {
+   "title": "Mémoire candidate (c̃)"
+  },
+  "output_gate": {
+   "title": "Porte de sortie (o)"
+  },
+  "reset_gate": {
+   "title": "Porte de réinitialisation (r)"
+  },
+  "update_gate": {
+   "title": "Porte de mise à jour (z)"
+  },
+  "gru_candidate": {
+   "title": "Candidat GRU (h̃)"
+  },
+  "gru_mix": {
+   "title": "Mélange : nouvel état caché"
+  },
+  "input_image": {
+   "title": "Image d'entrée"
+  },
+  "kernel": {
+   "title": "Noyau / filtre (K)"
+  },
+  "convolution": {
+   "title": "Convolution"
+  },
+  "receptive_field": {
+   "title": "Champ récepteur (fenêtre)"
+  },
+  "feature_map": {
+   "title": "Carte de caractéristiques (F)"
+  },
+  "relu": {
+   "title": "ReLU"
+  },
+  "maxpool": {
+   "title": "Max-pooling"
+  },
+  "flatten": {
+   "title": "Aplatissement"
+  },
+  "dense": {
+   "title": "Couche dense"
+  },
+  "backprop": {
+   "title": "Rétropropagation (BPTT)"
+  },
+  "training": {
+   "title": "Entraînement"
+  },
+  "attention": {
+   "title": "Attention (auto-attention)"
+  },
+  "embedding": {
+   "title": "Plongement + position"
+  },
+  "qkv": {
+   "title": "Requête, clé, valeur (q, k, v)"
+  },
+  "attention_scores": {
+   "title": "Scores d'attention"
+  },
+  "attention_weights": {
+   "title": "Poids d'attention (A)"
+  },
+  "attention_mix": {
+   "title": "Somme pondérée (o)"
+  },
+  "compare": {
+   "title": "Comparaison"
+  },
+  "draw_input": {
+   "title": "Votre dessin"
+  }
+ }
+}

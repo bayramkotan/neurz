@@ -1,0 +1,222 @@
+[ui]
+app_tagline|Neuronale Netze, Schritt für Schritt
+attn_sub|Attention · Kern des Transformers
+compare_title|Vergleich
+follow|Dem Schritt folgen
+compare_sub|Vier Netze nebeneinander
+input|EINGABE
+word|Wort
+word_hint|Wort eingeben, Enter drücken
+training|Das Netz wird mit diesem Wort trainiert…
+draw|Zeichnen
+clear|Leeren
+custom|Deine Zeichnung
+bptt|Backpropagation zeigen
+weights_btn|Gewichte…
+train_btn|Trainieren…
+yours|Deine
+settings|Einstellungen…
+menu_learn|&Lernen
+lesson|Lektion zu diesem Modell
+tab_explain|Erklärung
+tab_lesson|Lektion
+lesson_go|Im Diagramm zeigen
+next|Weiter
+prev|Zurück
+quiz|FRAGE
+check|Prüfen
+right|Richtig!
+try_again|Nochmal versuchen
+theme_night|Nacht
+theme_paper|Papier
+theme_dusk|Dämmerung
+theme_fjord|Fjord
+theme_oled|Tiefschwarz
+theme_sepia|Sepia
+theme_forest|Wald
+theme_contrast|Hoher Kontrast
+appearance|Darstellung
+playback|Wiedergabe
+ui_font|Schrift der Oberfläche
+mono_font|Schrift für Zahlen und Formeln
+ui_scale|Größe der Oberfläche
+diagram_scale|Textgröße im Diagramm
+default_speed|Standardgeschwindigkeit
+reset_defaults|Auf Standard zurücksetzen
+close|Schließen
+train_title|Netz trainieren
+steps|Schritte
+lr|Lernrate
+start_training|Trainieren
+reset_random|Zufällig neu beginnen
+use_weights|Diese Gewichte verwenden
+loss_curve|VERLUSTKURVE
+weights_title|Gewichtsmatrizen
+weights_hint|Mausrad über einer Zelle drehen: der Wert ändert sich, Diagramm und Vorhersagen aktualisieren sich sofort.
+reset|Zurücksetzen
+p_correct|Wahrscheinlichkeit des richtigen Buchstabens
+grad_norm|zurückfließender Gradient
+hidden|verborgener Zustand
+explain_fallback|Diese Erklärung gibt es in dieser Sprache noch nicht; Englisch wird angezeigt.
+bwd_panel|BACKPROPAGATION · ‖∂L/∂h‖
+attention_matrix|Attention-Matrix A
+value|Wert
+models|MODELLE
+concepts|BEGRIFFE
+rnn_sub|Rekurrent · ein Gedächtnis
+lstm_sub|Zellzustand + 3 Gates
+gru_sub|2 Gates · schlankes Gedächtnis
+cnn_sub|Faltung · Pooling
+weights|Gewichte
+trained|Trainiert
+random|Zufällig
+seed|Seed
+sample|Beispiel
+vertical|Senkrechter Strich
+horizontal|Waagerechter Strich
+plus|Plus (+)
+step|Schritt
+speed|Tempo
+loop|Schleife
+now|JETZT
+formula|OPERATION
+explain|ERKLÄRUNG
+level_simple|Einfach
+level_detail|Ausführlich
+level_math|Mathe
+related|Verwandte Begriffe
+more|Mehr →
+click_hint|Klicke auf ein Element im Diagramm
+menu_file|&Datei
+menu_view|&Ansicht
+menu_play|&Wiedergabe
+menu_model|&Modell
+menu_help|&Hilfe
+quit|Beenden
+theme|Design
+theme_dark|Nacht
+theme_light|Papier
+language|Sprache
+show_left|Linke Leiste anzeigen
+show_right|Erklärungsleiste anzeigen
+play_pause|Abspielen / Pause
+step_fwd|Einen Schritt vor
+step_back|Einen Schritt zurück
+to_start|Zum Anfang
+to_end|Zum Ende
+faster|Schneller
+slower|Langsamer
+shortcuts|Tastenkürzel
+check_updates|Nach Updates suchen
+about|Über neurz
+guess|Vorhersage
+target|Ziel
+correct|richtig
+wrong|falsch
+loss|Verlust
+class_vertical|senkrecht
+class_horizontal|waagerecht
+class_plus|plus
+
+[phases]
+rnn_start|Start|Das Netz hat noch keinen Buchstaben gelesen. Das Gedächtnis h₋₁ ist komplett null.
+rnn_input|Eingabe · t={t}|Der Buchstabe '{ch}' wird zum One-hot-Vektor und geht ins Netz. Aufgabe: den nächsten Buchstaben '{nx}' vorhersagen.
+rnn_wx|Beitrag der Eingabe|Der neue Buchstabe wird mit W<sub>xh</sub> multipliziert. Bei One-hot wählt das einfach die Spalte von '{ch}'.
+rnn_wh|Beitrag des Gedächtnisses|Der vorige verborgene Zustand wird mit W<sub>hh</sub> multipliziert; so zählt, was vorher gelesen wurde.
+rnn_sum|Summe + Bias|Beide Beiträge und der Bias b werden addiert. a<sub>{t}</sub> ist der rohe, ungestauchte Wert.
+rnn_tanh|Stauchen mit tanh|tanh drückt den Wert in −1…+1. Das ist das neue Gedächtnis h<sub>{t}</sub>.
+rnn_output|Vorhersage|Das Gedächtnis wird über W<sub>hy</sub> zu Punkten und über Softmax zu Wahrscheinlichkeiten. Der längste Balken ist die Vorhersage.
+rnn_done|Fertig|Alle Buchstaben gelesen. Der Verlust misst, wie wenig Wahrscheinlichkeit das Netz den richtigen Buchstaben gab.
+lstm_start|Start|Zellzustand c und verborgener Zustand h sind null. Das Notizbuch ist leer.
+lstm_input|Eingabe · t={t}|'{ch}' tritt in die Zelle ein; von links kommt der vorige verborgene Zustand. Ziel: '{nx}'.
+lstm_concat|Verketten|h und x werden zu einem Vektor mit 9 Zahlen. Alle vier Gates lesen ihn.
+lstm_forget|Forget-Gate|f wird berechnet: pro Speicherplatz, wie viel vom Alten bleibt (0 = löschen, 1 = behalten).
+lstm_input_gate|Input-Gate|i wird berechnet: wie stark Neues in jeden Platz geschrieben wird.
+lstm_candidate|Kandidat|c̃ wird berechnet: neue Notizen, die geschrieben werden könnten (−1…+1).
+lstm_forget_mul|Vergessen|Der alte Zellzustand wird elementweise mit f multipliziert; Plätze mit geschlossenem Gate werden gelöscht.
+lstm_input_mul|Was geschrieben wird|i ⊙ c̃: vom Kandidaten bleibt nur, was das Input-Gate zulässt.
+lstm_cell_update|Zellzustand aktualisiert|Übrige alte und neue Notizen werden addiert. Das neue c<sub>{t}</sub> fließt nach rechts.
+lstm_output_gate|Output-Gate|o wird berechnet: wie viel vom Notizbuch ausgesprochen wird.
+lstm_hidden|Neuer verborgener Zustand|c<sub>{t}</sub> geht durch tanh und wird mit o multipliziert; h<sub>{t}</sub> geht nach rechts und nach oben.
+lstm_output|Vorhersage|h<sub>{t}</sub> wird zu Buchstabenwahrscheinlichkeiten.
+lstm_done|Fertig|Alle Buchstaben gelesen.
+gru_start|Start|Der verborgene Zustand h ist null.
+gru_input|Eingabe · t={t}|'{ch}' tritt in die Zelle ein. Ziel: '{nx}'.
+gru_concat|Verketten|h und x werden zusammengefügt; beide Gates lesen sie.
+gru_reset|Reset-Gate|r wird berechnet: wie viel Vergangenheit in den Kandidaten eingeht.
+gru_update|Update-Gate|z wird berechnet: das Mischverhältnis von Alt und Neu.
+gru_reset_mul|Vergangenheit filtern|h ⊙ r: die Vergangenheit für den Kandidaten wird vom Reset-Gate gefiltert.
+gru_candidate|Kandidat|Aus gefilterter Vergangenheit und neuem Buchstaben entsteht h̃.
+gru_mix|Mischung|(1−z) vom Alten plus z vom Neuen: das neue h<sub>{t}</sub>.
+gru_output|Vorhersage|h<sub>{t}</sub> wird zu Buchstabenwahrscheinlichkeiten.
+gru_done|Fertig|Alle Buchstaben gelesen.
+cnn_start|Eingabebild|Ein 8×8-Bild. Hell = 1, dunkel = 0.
+cnn_kernels|Kernel|Zwei 3×3-Schablonen: eine sucht senkrechte, eine waagerechte Linien.
+cnn_conv|Faltung · ({r}, {c})|Das Fenster steht bei ({r}, {c}). Neun Pixel werden mit der Schablone multipliziert, summiert und in die Karte geschrieben.
+cnn_relu|ReLU|Negative Werte in den Karten werden null.
+cnn_pool|Max-Pooling · ({r}, {c})|Der größte Wert jedes 2×2-Blocks bleibt; die Karte halbiert sich.
+cnn_flatten|Abflachen|Die zwei 3×3-Karten werden zu einer Liste mit 18 Zahlen.
+cnn_dense|Dichte Schicht|Jede der 18 Zahlen gibt den drei Klassen eine gewichtete Stimme.
+cnn_softmax|Ergebnis|Punkte werden zu Wahrscheinlichkeiten. Der längste Balken ist die Entscheidung.
+attn_start|Start|Jeder Buchstabe kann alle früheren Buchstaben ansehen.
+attn_embed|Einbettung · t={t}|'{ch}' wird zu seinem gelernten Vektor, dazu kommt der Positionsvektor P[{t}].
+attn_qkv|Query, Key, Value|Aus x<sub>{t}</sub> entstehen drei Vektoren: was er sucht (q), wie er sich vorstellt (k), was er weitergibt (v).
+attn_scores|Punkte|q<sub>{t}</sub> wird mit jedem Key von 0 bis {t} verglichen; die Zukunft ist maskiert.
+attn_softmax|Attention-Gewichte|Softmax macht aus den Punkten Prozente; Zeile {t} der Tabelle füllt sich.
+attn_mix|Gewichtete Summe|Die Value-Vektoren werden nach ihrer Attention addiert: o<sub>{t}</sub>.
+attn_output|Vorhersage|o<sub>{t}</sub> + x<sub>{t}</sub> wird zu Wahrscheinlichkeiten. Ziel: '{nx}'.
+attn_done|Fertig|Jede Zeile der Tabelle zeigt, wie ein Buchstabe auf die Vergangenheit schaut.
+cmp_start|Vergleich|Dasselbe Wort geht in vier Netze. Jede Zeile ist ein Modell.
+cmp_step|Schritt t={t}|Nach '{ch}': wie sicher ist jedes Modell bei '{nx}'?
+bwd_start|Backpropagation beginnt|Der Fehler an den Ausgaben (p − Ziel) wird zurückgeschickt. Verfolge, wie das Signal rückwärts durch die Zeit fließt.
+bwd|Backpropagation · t={t}|∂L/∂h<sub>{t}</sub>: die Summe der Fehlersignale aus der Ausgabe dieses Schritts und dem nächsten Schritt. Der violette Balken zeigt die Größe.
+bwd_done|Gradient am Anfang angekommen|Vergleiche die Balken: schrumpfen sie zum Anfang hin, verblasst das Signal (verschwindender Gradient).
+
+[concepts]
+rnn|RNN · Rekurrentes neuronales Netz
+lstm|LSTM · Long Short-Term Memory
+gru|GRU · Gated Recurrent Unit
+cnn|CNN · Faltendes neuronales Netz
+one_hot|One-hot-Kodierung
+hidden_state|Verborgener Zustand (h)
+timestep|Zeitschritt (t)
+unrolling|Entfaltung in der Zeit
+weights_xh|Eingabegewichte (W_xh)
+weights_hh|Rekurrente Gewichte (W_hh)
+weights_hy|Ausgabegewichte (W_hy)
+bias|Bias (b) und Summe
+tanh|tanh-Aktivierung
+sigmoid|Sigmoid (σ)
+softmax|Softmax und Vorhersage
+loss|Verlust
+vanishing_gradient|Verschwindender Gradient
+concat|Verkettung [h, x]
+hadamard|Elementweises Produkt (⊙)
+cell_state|Zellzustand (c)
+forget_gate|Forget-Gate (f)
+input_gate|Input-Gate (i)
+candidate|Kandidat (c̃)
+output_gate|Output-Gate (o)
+reset_gate|Reset-Gate (r)
+update_gate|Update-Gate (z)
+gru_candidate|GRU-Kandidat (h̃)
+gru_mix|Mischung: neuer verborgener Zustand
+input_image|Eingabebild
+kernel|Kernel / Filter (K)
+convolution|Faltung
+receptive_field|Rezeptives Feld (Fenster)
+feature_map|Merkmalskarte (F)
+relu|ReLU
+maxpool|Max-Pooling
+flatten|Abflachen
+dense|Dichte Schicht
+backprop|Backpropagation (BPTT)
+training|Training
+attention|Attention (Self-Attention)
+embedding|Einbettung + Position
+qkv|Query, Key, Value (q, k, v)
+attention_scores|Attention-Punkte
+attention_weights|Attention-Gewichte (A)
+attention_mix|Gewichtete Summe (o)
+compare|Vergleich
+draw_input|Deine Zeichnung

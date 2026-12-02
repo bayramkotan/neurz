@@ -37,8 +37,9 @@ class CellBase(Canvas):
         T = self.trace.meta["T"]
         x0, y0 = 40.0, 34.0
         self.label(p, QRectF(x0, y0 - 24, 200, 16), "t →", 11, pal.faint, Qt.AlignmentFlag.AlignLeft, mono=True)
+        step = min(92.0, 930.0 / max(1, T))
         for t in range(T):
-            r = QRectF(x0 + t * 92, y0, 82, 64)
+            r = QRectF(x0 + t * step, y0, step - 10, 64)
             cur = t == self.frame.t
             seen = f"x{t}" in self.frame.values
             p.setPen(QPen(pal.accent if cur else pal.line, 1.4 if cur else 1))
@@ -78,7 +79,7 @@ class CellBase(Canvas):
             ok = guess == target
             self.label(p, QRectF(r.right() - 40, r.y() + 4, 28, 22), "✓" if ok else "✗", 16,
                        pal.good if ok else pal.bad, Qt.AlignmentFlag.AlignRight, QFont.Weight.Bold)
-        self.prob_bars(p, QRectF(r.x() + 12, r.y() + 22, r.width() - 24, r.height() - 26), probs, data.VOCAB,
+        self.prob_bars(p, QRectF(r.x() + 12, r.y() + 22, r.width() - 24, r.height() - 26), probs, self.trace.meta["vocab"],
                        guess, target)
         self.hit(r, "y", "softmax")
         self.hover_ring(p, r, "y", 14)

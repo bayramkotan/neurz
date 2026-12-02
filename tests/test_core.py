@@ -7,7 +7,7 @@ from neurz.core import data, glossary, i18n, models
 from neurz.core.trace import sigmoid
 
 
-@pytest.mark.parametrize("model", ["rnn", "lstm", "gru"])
+@pytest.mark.parametrize("model", ["rnn", "lstm", "gru", "attn"])
 def test_trained_sequence_models_predict_every_next_letter(model):
     tr = models.build(model)
     outs = [f for f in tr.frames if "guess" in f.extra]
@@ -125,3 +125,81 @@ def test_app_icon_and_fonts_are_package_data():
     assets = resources.files("neurz.assets")
     assert assets.joinpath("icon.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert any(f.name.endswith(".ttf") for f in assets.joinpath("fonts").iterdir())
+
+
+# ------------------------------------------------------------------ v0.0.4: autograd, training, attention, i18n
+from neurz.core import lessons, nets  # noqa: E402
+
+
+@pytest.mark.parametrize("model", ["rnn", "lstm", "gru", "attn"])
+def test_autograd_matches_finite_differences(model):
+    xs, ys = data.sequence("kelebek")
+    V = len(data.vocab_for("kelebek"))
+    W = nets.init(model, V, seed=2)
+    loss, g, _, _ = nets.loss_and_grads(model, W, xs, ys)
+    rng = np.random.default_rng(0)
+    for k in list(W)[:3]:
+        idx = tuple(int(rng.integers(0, s)) for s in W[k].shape)
+        W2 = {a: b.copy() for a, b in W.items()}
+        W2[k][idx] += 1e-6
+        num = (nets.loss_and_grads(model, W2, xs, ys)[0] - loss) / 1e-6
+        assert g[k][idx] == pytest.approx(num, rel=1e-3, abs=1e-6)
+
+
+@pytest.mark.parametrize("model", ["rnn", "lstm", "gru", "attn"])
+def test_any_word_is_learned_in_app(model):
+    tr = models.build(model, word="anneanne")
+    outs = [f for f in tr.frames if "guess" in f.extra]
+    assert len(outs) == 7
+    assert all(f.extra["guess"] == f.extra["target"] for f in outs)
+    assert tr.meta["vocab"] == ["a", "n", "e"]
+
+
+def test_training_lowers_the_loss():
+    xs, ys = data.sequence("merhaba")
+    W0 = nets.init("lstm", len(data.vocab_for("merhaba")), seed=5)
+    _, hist = nets.train("lstm", W0, xs, ys, steps=60)
+    assert hist[-1] < hist[0] * 0.5
+
+
+@pytest.mark.parametrize("model", ["rnn", "lstm", "gru"])
+def test_bptt_frames_run_backwards_with_gradients(model):
+    tr = models.build(model)
+    bwd = [f for f in tr.frames if f.phase == f"{model}_bwd"]
+    assert [f.t for f in bwd] == [3, 2, 1, 0]
+    assert all(np.isfinite(f.values["dh"]).all() for f in bwd)
+    assert tr.frames[-1].phase == f"{model}_bwd_done"
+    assert not any(f.phase.endswith("_bwd") for f in models.build(model, bptt=False).frames)
+
+
+def test_attention_rows_are_causal_distributions():
+    A = models.build("attn").meta["A"]
+    assert np.allclose(A.sum(axis=1), 1.0)
+    assert np.allclose(np.triu(A, 1), 0.0)
+
+
+def test_cnn_accepts_a_drawing():
+    img = np.zeros((8, 8))
+    img[1:7, 2] = 1
+    tr = models.build("cnn", image=img)
+    assert tr.meta["sample"] == "custom" and tr.meta["guess"] == 0
+
+
+def test_every_language_has_every_ui_key_and_phase():
+    from neurz.core.i18n import LANGS, PHASES, UI, locale
+    optional = {"about_text", "shortcuts_text", "upd_checking", "upd_latest", "upd_new", "upd_fail"}
+    for code in LANGS:
+        if code in ("tr", "en"):
+            continue
+        loc = locale(code)
+        assert set(UI["en"]) - set(loc["ui"]) <= optional, code
+        assert set(PHASES["en"]) == set(loc["phases"]), code
+        assert set(glossary.G) == set(loc["concepts"]), code
+
+
+def test_lessons_point_at_real_phases():
+    for model in ("rnn", "lstm", "gru", "attn", "cnn"):
+        steps, quiz = lessons.lesson(model, "tr")
+        phases = {f.phase for f in models.build(model).frames}
+        assert steps and all(s["phase"] in phases for s in steps), model
+        assert 0 <= quiz["answer"] < len(quiz["options"])

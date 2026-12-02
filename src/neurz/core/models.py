@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import data
+from . import data, nets
 from .trace import Recorder, Trace, fmt_vec, sigmoid, softmax
 
-MODELS = ["rnn", "lstm", "gru", "cnn"]
+MODELS = ["rnn", "lstm", "gru", "attn", "cnn"]
 
 
 # ======================================================================= plain forward passes
@@ -97,12 +97,32 @@ def _pv(t: int) -> str:
     return "₋₁" if t == 0 else str(t - 1)
 
 
-def _letter(i: int) -> str:
-    return data.VOCAB[i]
+def _bptt(R: Recorder, model: str, W, xs, ys) -> None:
+    """Back-propagation through time, recorded backwards from the last step:
+    the gradient of the loss reaching every hidden (and cell) state."""
+    T = len(xs)
+    _, _, per_step, _ = nets.loss_and_grads(model, W, xs, ys)
+    norms = [float(np.linalg.norm(d["dh"])) for d in per_step]
+    R.add(f"{model}_bwd_start", T - 1, ["y"] + [f"y{t}" for t in range(T)], [], "∂L/∂y_t = p_t − onehot(target_t)",
+          "backprop")
+    shown = [float("nan")] * T
+    for t in range(T - 1, -1, -1):
+        d = per_step[t]
+        shown[t] = norms[t]
+        R.set(**{f"dh{t}": d["dh"], "dh": d["dh"], "gn": np.array(shown)})
+        if "dc" in d:
+            R.set(**{f"dc{t}": d["dc"], "dc": d["dc"]})
+        extra = f"   ∂L/∂c{t} = {fmt_vec(d['dc'])}" if "dc" in d else ""
+        R.add(f"{model}_bwd", t, [f"h{t}", "h_next", "c_next"], [f"bw{t}"],
+              f"∂L/∂h{t} = {fmt_vec(d['dh'])}   ‖·‖ = {norms[t]:.3f}" + extra, "backprop")
+    ratio = norms[0] / (norms[-1] + 1e-12)
+    R.add(f"{model}_bwd_done", 0, [], [], "‖∂L/∂h₀‖ / ‖∂L/∂h_T‖ = " + f"{ratio:.3f}", "vanishing_gradient",
+          ratio=ratio)
 
 
-def trace_rnn(W, word: str = data.WORD) -> Trace:
+def trace_rnn(W, word: str = data.WORD, bptt: bool = True) -> Trace:
     xs, ys = data.sequence(word)
+    vocab = data.vocab_for(word)
     T = len(xs)
     R = Recorder()
     h = np.zeros(data.HIDDEN)
@@ -129,16 +149,19 @@ def trace_rnn(W, word: str = data.WORD) -> Trace:
         R.set(**{f"z{t}": z, f"p{t}": p})
         guess = int(np.argmax(p))
         R.add("rnn_output", t, [f"h{t}", f"y{t}"], [f"hy{t}"],
-              f"y{t} = softmax(W_hy · h{t} + b_y) = {fmt_vec(p)}  →  '{_letter(guess)}'",
+              f"y{t} = softmax(W_hy · h{t} + b_y) = {fmt_vec(p)}  →  '{vocab[guess]}'",
               "softmax", guess=guess, target=ys[t])
     loss = -float(np.mean([np.log(R.values[f"p{t}"][ys[t]] + 1e-12) for t in range(T)]))
     R.add("rnn_done", T - 1, [f"y{t}" for t in range(T)], [], f"loss = −mean(log p(target)) = {loss:.3f}",
           "loss", loss=loss)
-    return Trace("rnn", R.frames, {"T": T, "word": word, "targets": ys, "loss": loss})
+    if bptt:
+        _bptt(R, "rnn", W, xs, ys)
+    return Trace("rnn", R.frames, {"T": T, "word": word, "vocab": vocab, "targets": ys, "loss": loss})
 
 
-def trace_lstm(W, word: str = data.WORD) -> Trace:
+def trace_lstm(W, word: str = data.WORD, bptt: bool = True) -> Trace:
     xs, ys = data.sequence(word)
+    vocab = data.vocab_for(word)
     T = len(xs)
     R = Recorder()
     h = np.zeros(data.HIDDEN)
@@ -187,15 +210,18 @@ def trace_lstm(W, word: str = data.WORD) -> Trace:
         R.set(p=p, **{f"p{t}": p})
         guess = int(np.argmax(p))
         R.add("lstm_output", t, ["y"], ["w_h_up"],
-              f"y{t} = softmax(W_hy·h{t} + b_y) = {fmt_vec(p)}  →  '{_letter(guess)}'",
+              f"y{t} = softmax(W_hy·h{t} + b_y) = {fmt_vec(p)}  →  '{vocab[guess]}'",
               "softmax", guess=guess, target=ys[t])
     loss = -float(np.mean([np.log(R.values[f"p{t}"][ys[t]] + 1e-12) for t in range(T)]))
     R.add("lstm_done", T - 1, ["y"], [], f"loss = {loss:.3f}", "loss", loss=loss)
-    return Trace("lstm", R.frames, {"T": T, "word": word, "targets": ys, "loss": loss})
+    if bptt:
+        _bptt(R, "lstm", W, xs, ys)
+    return Trace("lstm", R.frames, {"T": T, "word": word, "vocab": vocab, "targets": ys, "loss": loss})
 
 
-def trace_gru(W, word: str = data.WORD) -> Trace:
+def trace_gru(W, word: str = data.WORD, bptt: bool = True) -> Trace:
     xs, ys = data.sequence(word)
+    vocab = data.vocab_for(word)
     T = len(xs)
     R = Recorder()
     h = np.zeros(data.HIDDEN)
@@ -232,15 +258,17 @@ def trace_gru(W, word: str = data.WORD) -> Trace:
         R.set(p=p, **{f"p{t}": p})
         guess = int(np.argmax(p))
         R.add("gru_output", t, ["y"], ["w_h_up"],
-              f"y{t} = softmax(W_hy·h{t} + b_y) = {fmt_vec(p)}  →  '{_letter(guess)}'",
+              f"y{t} = softmax(W_hy·h{t} + b_y) = {fmt_vec(p)}  →  '{vocab[guess]}'",
               "softmax", guess=guess, target=ys[t])
     loss = -float(np.mean([np.log(R.values[f"p{t}"][ys[t]] + 1e-12) for t in range(T)]))
     R.add("gru_done", T - 1, ["y"], [], f"loss = {loss:.3f}", "loss", loss=loss)
-    return Trace("gru", R.frames, {"T": T, "word": word, "targets": ys, "loss": loss})
+    if bptt:
+        _bptt(R, "gru", W, xs, ys)
+    return Trace("gru", R.frames, {"T": T, "word": word, "vocab": vocab, "targets": ys, "loss": loss})
 
 
-def trace_cnn(W, sample: str = "plus") -> Trace:
-    img = data.CNN_SAMPLES[sample]
+def trace_cnn(W, sample: str = "plus", image=None) -> Trace:
+    img = np.asarray(image, dtype=float) if image is not None else data.CNN_SAMPLES[sample]
     K = data.KERNELS
     R = Recorder()
     n_out = img.shape[0] - 2
@@ -285,18 +313,74 @@ def trace_cnn(W, sample: str = "plus") -> Trace:
     R.set(p=p)
     guess = int(np.argmax(p))
     R.add("cnn_softmax", pos, ["dense", "probs"], ["w_soft"], f"p = softmax(z) = {fmt_vec(p)}", "softmax",
-          guess=guess, target=data.CNN_CLASSES.index(sample))
-    return Trace("cnn", R.frames, {"sample": sample, "guess": guess})
+          guess=guess, target=data.CNN_CLASSES.index(sample) if image is None else -1)
+    return Trace("cnn", R.frames, {"sample": sample if image is None else "custom", "guess": guess})
 
 
-def build(model: str, trained: bool = True, seed: int = 7, word: str = data.WORD, sample: str = "plus") -> Trace:
-    W = data.weights(model, trained, seed)
+def attn_forward(W, xs):
+    """Causal single-head self-attention; returns per-step probabilities and the attention matrix."""
+    n = len(xs)
+    X = np.stack([W["E"].T @ x + W["P"][t] for t, x in enumerate(xs)])
+    Q, K, Vv = X @ W["W_q"].T, X @ W["W_k"].T, X @ W["W_v"].T
+    S = Q @ K.T / np.sqrt(nets.D_ATTN)
+    S = np.where(np.tril(np.ones((n, n), dtype=bool)), S, -1e9)
+    A = np.exp(S - S.max(axis=1, keepdims=True))
+    A /= A.sum(axis=1, keepdims=True)
+    O = A @ Vv
+    ps = [softmax(W["W_o"] @ (O[t] + X[t]) + W["b_o"]) for t in range(n)]
+    return ps, A, X, Q, K, Vv, O
+
+
+def trace_attn(W, word: str = data.WORD) -> Trace:
+    xs, ys = data.sequence(word)
+    vocab = data.vocab_for(word)
+    n = len(xs)
+    R = Recorder()
+    ps, A, X, Q, K, Vv, O = attn_forward(W, xs)
+    S = Q @ K.T / np.sqrt(nets.D_ATTN)
+    A_shown = np.full((n, n), np.nan)
+    R.set(A=A_shown)
+    R.add("attn_start", -1, [], [], f"T = {n}, d = {nets.D_ATTN}", "attention")
+    for t in range(n):
+        R.set(**{f"x{t}": X[t]})
+        R.add("attn_embed", t, [f"x{t}"], [f"emb{t}"],
+              f"x{t} = E['{word[t]}'] + P[{t}] = {fmt_vec(X[t])}", "embedding")
+        R.set(**{f"q{t}": Q[t], f"k{t}": K[t], f"v{t}": Vv[t]})
+        R.add("attn_qkv", t, [f"q{t}", f"k{t}", f"v{t}"], [f"qkv{t}"],
+              f"q{t} = W_q·x{t} = {fmt_vec(Q[t])}   k{t} = {fmt_vec(K[t])}   v{t} = {fmt_vec(Vv[t])}", "qkv")
+        row = np.full(n, np.nan)
+        row[: t + 1] = S[t, : t + 1]
+        R.set(scores=row)
+        R.add("attn_scores", t, [f"q{t}"] + [f"k{j}" for j in range(t + 1)], [f"sc{t}"],
+              f"s{t},j = q{t}·k_j / √d = {fmt_vec(S[t, : t + 1])}   (j > {t} masked)", "attention_scores")
+        A_shown[t, : t + 1] = A[t, : t + 1]
+        R.set(A=A_shown)
+        R.add("attn_softmax", t, ["A"], [], f"a{t} = softmax(s{t}) = {fmt_vec(A[t, : t + 1])}", "attention_weights")
+        R.set(**{f"o{t}": O[t]})
+        R.add("attn_mix", t, [f"o{t}"] + [f"v{j}" for j in range(t + 1)], [f"mix{t}"],
+              f"o{t} = Σ_j a{t},j · v_j = {fmt_vec(O[t])}", "attention_mix")
+        R.set(**{f"p{t}": ps[t]})
+        guess = int(np.argmax(ps[t]))
+        R.add("attn_output", t, [f"y{t}"], [f"out{t}"],
+              f"y{t} = softmax(W_o·(o{t} + x{t}) + b) = {fmt_vec(ps[t])}  →  '{vocab[guess]}'",
+              "softmax", guess=guess, target=ys[t])
+    loss = -float(np.mean([np.log(ps[t][ys[t]] + 1e-12) for t in range(n)]))
+    R.add("attn_done", n - 1, [f"y{t}" for t in range(n)], [], f"loss = {loss:.3f}", "loss", loss=loss)
+    return Trace("attn", R.frames, {"T": n, "word": word, "vocab": vocab, "targets": ys, "loss": loss, "A": A})
+
+
+def build(model: str, trained: bool = True, seed: int = 7, word: str = data.WORD, sample: str = "plus",
+          image=None, bptt: bool = True, weights=None) -> Trace:
+    word = data.clean_word(word)
+    W = weights if weights is not None else data.weights(model, trained, seed, word)
     if model == "rnn":
-        return trace_rnn(W, word)
+        return trace_rnn(W, word, bptt)
     if model == "lstm":
-        return trace_lstm(W, word)
+        return trace_lstm(W, word, bptt)
     if model == "gru":
-        return trace_gru(W, word)
+        return trace_gru(W, word, bptt)
+    if model == "attn":
+        return trace_attn(W, word)
     if model == "cnn":
-        return trace_cnn(W, sample)
+        return trace_cnn(W, sample, image)
     raise ValueError(f"unknown model: {model}")

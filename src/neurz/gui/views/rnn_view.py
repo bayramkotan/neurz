@@ -22,6 +22,11 @@ class RNNView(Canvas):
     def col_x(self, t: int) -> float:
         return self.X0 + t * self.DX
 
+    def set_trace(self, trace) -> None:
+        # longer words get a wider virtual canvas; it is scaled to fit the window
+        self.VW = max(1240.0, self.X0 + trace.meta["T"] * self.DX - 60)
+        super().set_trace(trace)
+
     def draw(self, p: QPainter) -> None:
         T = self.trace.meta["T"]
         word = self.trace.meta["word"]
@@ -75,7 +80,8 @@ class RNNView(Canvas):
                         digits=0, labels=None)
             self.hit(xr, f"x{t}", "one_hot")
             self.hover_ring(p, xr, f"x{t}")
-            self.label(p, QRectF(cx - 80, xr.bottom() + 6, 160, 18), "n  e  u  r  z", 11, pal.faint, mono=True)
+            self.label(p, QRectF(cx - 80, xr.bottom() + 6, 160, 18), "  ".join(self.trace.meta["vocab"]), 11,
+                       pal.faint, mono=True)
 
             # ---- hidden h_t
             hr = QRectF(cx - 85, self.Y_H - 52, 170, 104)
@@ -94,7 +100,7 @@ class RNNView(Canvas):
                 self.label(p, QRectF(yr.right() - 70, yr.y() + 4, 60, 22), "✓" if ok else "✗", 16,
                            pal.good if ok else pal.bad, Qt.AlignmentFlag.AlignRight, QFont.Weight.Bold)
             self.prob_bars(p, QRectF(yr.x() + 12, yr.y() + 24, yr.width() - 24, yr.height() - 28), probs,
-                           data.VOCAB, guess, target)
+                           self.trace.meta["vocab"], guess, target)
             self.hit(yr, f"y{t}", "softmax")
             self.hover_ring(p, yr, f"y{t}")
             p.setOpacity(1.0)

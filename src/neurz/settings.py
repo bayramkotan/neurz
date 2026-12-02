@@ -20,6 +20,12 @@ DEFAULTS = {
     "show_left": True,
     "show_right": True,
     "geometry": None,
+    "word": "neurz",
+    "bptt": True,
+    "ui_font": None,
+    "mono_font": None,
+    "ui_scale": 1.0,
+    "diagram_scale": 1.0,
 }
 
 
@@ -38,7 +44,11 @@ def system_lang() -> str:
         loc = (locale.getlocale()[0] or os.environ.get("LANG", "")).lower()
     except ValueError:
         loc = os.environ.get("LANG", "").lower()
-    return "tr" if loc.startswith("tr") or "turkish" in loc else "en"
+    from .core.i18n import LANGS
+    code = loc[:2]
+    if "turkish" in loc:
+        code = "tr"
+    return code if code in LANGS else "en"
 
 
 class Settings(dict):

@@ -1,11 +1,93 @@
 """Interface strings and per-step narration in Turkish and English."""
 from __future__ import annotations
 
-LANGS = {"tr": "Türkçe", "en": "English"}
+import json
+from functools import lru_cache
+from importlib import resources
+
+# code → (native name, right-to-left?)
+LANGS = {
+    "tr": ("Türkçe", False), "en": ("English", False), "az": ("Azərbaycan Türkcəsi", False),
+    "de": ("Deutsch", False), "fr": ("Français", False), "es": ("Español", False),
+    "ru": ("Русский", False), "ar": ("العربية", True), "fa": ("فارسی", True), "zh": ("中文", False),
+}
+
+
+def lang_name(code: str) -> str:
+    return LANGS.get(code, (code, False))[0]
+
+
+def is_rtl(code: str) -> bool:
+    return LANGS.get(code, ("", False))[1]
+
+
+@lru_cache(maxsize=None)
+def locale(code: str) -> dict:
+    """Translations other than Turkish and English live in core/locales/<code>.json."""
+    try:
+        text = resources.files("neurz.core").joinpath("locales").joinpath(f"{code}.json").read_text(encoding="utf-8")
+        return json.loads(text)
+    except (FileNotFoundError, OSError, ValueError):
+        return {}
 
 UI = {
     "tr": {
         "app_tagline": "Sinir ağları, adım adım",
+        "attn_sub": "Dikkat · Transformer çekirdeği",
+        "compare_title": "Karşılaştır",
+        "follow": "Adımı takip et",
+        "compare_sub": "Dört ağ yan yana",
+        "input": "GİRDİ",
+        "word": "Kelime",
+        "word_hint": "Bir kelime yaz, Enter'a bas",
+        "training": "Ağ bu kelimeyle eğitiliyor…",
+        "draw": "Çiz",
+        "clear": "Temizle",
+        "custom": "Kendi çizimin",
+        "bptt": "Geri yayılımı göster",
+        "weights_btn": "Ağırlıklar…",
+        "train_btn": "Eğit…",
+        "yours": "Senin",
+        "settings": "Ayarlar…",
+        "menu_learn": "Ö&ğren",
+        "lesson": "Bu modelin dersi",
+        "tab_explain": "Açıklama",
+        "tab_lesson": "Ders",
+        "lesson_go": "Şemada göster",
+        "next": "İleri",
+        "prev": "Geri",
+        "quiz": "SORU",
+        "check": "Kontrol et",
+        "right": "Doğru!",
+        "try_again": "Tekrar dene",
+        "theme_night": "Gece", "theme_paper": "Kâğıt", "theme_dusk": "Alacakaranlık", "theme_fjord": "Fiyort",
+        "theme_oled": "Zifiri", "theme_sepia": "Sepya", "theme_forest": "Orman", "theme_contrast": "Yüksek kontrast",
+        "appearance": "Görünüm",
+        "playback": "Oynatma",
+        "ui_font": "Arayüz yazı tipi",
+        "mono_font": "Sayı ve formül yazı tipi",
+        "ui_scale": "Arayüz boyutu",
+        "diagram_scale": "Şemadaki yazı boyutu",
+        "default_speed": "Varsayılan hız",
+        "reset_defaults": "Varsayılanlara dön",
+        "close": "Kapat",
+        "train_title": "Ağı eğit",
+        "steps": "Adım sayısı",
+        "lr": "Öğrenme oranı",
+        "start_training": "Eğit",
+        "reset_random": "Rastgeleden başla",
+        "use_weights": "Bu ağırlıkları kullan",
+        "loss_curve": "KAYIP EĞRİSİ",
+        "weights_title": "Ağırlık matrisleri",
+        "weights_hint": "Bir hücrenin üzerinde fare tekerleğini çevir: değer değişir, şema ve tahminler anında güncellenir.",
+        "reset": "Sıfırla",
+        "p_correct": "doğru harfin olasılığı",
+        "grad_norm": "geri gelen gradyan",
+        "hidden": "gizli durum",
+        "explain_fallback": "Bu açıklama henüz bu dilde yok; İngilizcesi gösteriliyor.",
+        "bwd_panel": "GERİ YAYILIM · ‖∂L/∂h‖",
+        "attention_matrix": "dikkat matrisi A",
+        "value": "değer",
         "models": "MODELLER",
         "concepts": "KAVRAMLAR",
         "rnn_sub": "Tekrarlayan · tek hafıza",
@@ -65,7 +147,7 @@ UI = {
                           "<tr><td><b>Home / End</b></td><td>Başa / sona</td></tr>"
                           "<tr><td><b>+ / −</b></td><td>Hızlandır / yavaşlat</td></tr>"
                           "<tr><td><b>L</b></td><td>Döngü aç / kapat</td></tr>"
-                          "<tr><td><b>1 2 3 4</b></td><td>RNN · LSTM · GRU · CNN</td></tr>"
+                          "<tr><td><b>1 … 6</b></td><td>RNN · LSTM · GRU · Attention · CNN · Karşılaştır</td></tr>"
                           "<tr><td><b>F1 F2 F3</b></td><td>Basit · Detaylı · Matematik anlatım</td></tr>"
                           "</table>",
         "guess": "tahmin",
@@ -79,6 +161,61 @@ UI = {
     },
     "en": {
         "app_tagline": "Neural networks, step by step",
+        "attn_sub": "Attention · Transformer core",
+        "compare_title": "Compare",
+        "follow": "Follow the step",
+        "compare_sub": "Four networks side by side",
+        "input": "INPUT",
+        "word": "Word",
+        "word_hint": "Type a word, press Enter",
+        "training": "Training the network on this word…",
+        "draw": "Draw",
+        "clear": "Clear",
+        "custom": "Your drawing",
+        "bptt": "Show backpropagation",
+        "weights_btn": "Weights…",
+        "train_btn": "Train…",
+        "yours": "Yours",
+        "settings": "Settings…",
+        "menu_learn": "&Learn",
+        "lesson": "Lesson for this model",
+        "tab_explain": "Explanation",
+        "tab_lesson": "Lesson",
+        "lesson_go": "Show in the diagram",
+        "next": "Next",
+        "prev": "Back",
+        "quiz": "QUESTION",
+        "check": "Check",
+        "right": "Correct!",
+        "try_again": "Try again",
+        "theme_night": "Night", "theme_paper": "Paper", "theme_dusk": "Dusk", "theme_fjord": "Fjord",
+        "theme_oled": "Pitch black", "theme_sepia": "Sepia", "theme_forest": "Forest", "theme_contrast": "High contrast",
+        "appearance": "Appearance",
+        "playback": "Playback",
+        "ui_font": "Interface font",
+        "mono_font": "Numbers and formulas font",
+        "ui_scale": "Interface size",
+        "diagram_scale": "Diagram text size",
+        "default_speed": "Default speed",
+        "reset_defaults": "Reset to defaults",
+        "close": "Close",
+        "train_title": "Train the network",
+        "steps": "Steps",
+        "lr": "Learning rate",
+        "start_training": "Train",
+        "reset_random": "Start from random",
+        "use_weights": "Use these weights",
+        "loss_curve": "LOSS CURVE",
+        "weights_title": "Weight matrices",
+        "weights_hint": "Turn the mouse wheel over a cell: the value changes and the diagram and predictions update at once.",
+        "reset": "Reset",
+        "p_correct": "probability of the right letter",
+        "grad_norm": "gradient coming back",
+        "hidden": "hidden state",
+        "explain_fallback": "This explanation isn't available in this language yet; showing English.",
+        "bwd_panel": "BACKPROPAGATION · ‖∂L/∂h‖",
+        "attention_matrix": "attention matrix A",
+        "value": "value",
         "models": "MODELS",
         "concepts": "CONCEPTS",
         "rnn_sub": "Recurrent · one memory",
@@ -138,7 +275,7 @@ UI = {
                           "<tr><td><b>Home / End</b></td><td>Start / end</td></tr>"
                           "<tr><td><b>+ / −</b></td><td>Faster / slower</td></tr>"
                           "<tr><td><b>L</b></td><td>Toggle loop</td></tr>"
-                          "<tr><td><b>1 2 3 4</b></td><td>RNN · LSTM · GRU · CNN</td></tr>"
+                          "<tr><td><b>1 … 6</b></td><td>RNN · LSTM · GRU · Attention · CNN · Compare</td></tr>"
                           "<tr><td><b>F1 F2 F3</b></td><td>Simple · Detailed · Math explanation</td></tr>"
                           "</table>",
         "guess": "guess",
@@ -194,6 +331,25 @@ PHASES = {
         "cnn_flatten": ("Düzleştirme", "İki 3×3 harita 18 sayılık tek bir listeye diziliyor."),
         "cnn_dense": ("Yoğun katman", "18 sayının her biri üç sınıfa ağırlıklı oy veriyor."),
         "cnn_softmax": ("Sonuç", "Puanlar olasılığa çevriliyor. En uzun çubuk ağın kararı."),
+        "attn_start": ("Başlangıç", "Her harf geçmişteki harflerin hepsine bakabilecek; hafıza tek bir vektörde sıkışmıyor."),
+        "attn_embed": ("Gömme · t={t}", "'{ch}' harfi öğrenilmiş gömme vektörüne çevrilip konum vektörü P[{t}] ekleniyor."),
+        "attn_qkv": ("Sorgu, anahtar, değer", "x<sub>{t}</sub>'den üç vektör üretiliyor: ne aradığı (q), kendini nasıl tanıttığı (k), ne vereceği (v)."),
+        "attn_scores": ("Puanlar", "q<sub>{t}</sub>, 0'dan {t}'e kadar her anahtarla karşılaştırılıyor; gelecekteki harfler maskeli."),
+        "attn_softmax": ("Dikkat ağırlıkları", "Puanlar softmax ile yüzdeye çevriliyor; tablonun {t}. satırı doluyor."),
+        "attn_mix": ("Ağırlıklı toplam", "Değer vektörleri dikkat oranında toplanıyor: o<sub>{t}</sub>."),
+        "attn_output": ("Tahmin", "o<sub>{t}</sub> + x<sub>{t}</sub> harf olasılıklarına çevriliyor. Hedef: '{nx}'."),
+        "attn_done": ("Bitti", "Tablonun her satırı bir harfin geçmişe nasıl baktığını gösteriyor."),
+        "cmp_start": ("Karşılaştırma", "Aynı kelime dört ağa veriliyor. Her satır bir model."),
+        "cmp_step": ("Adım t={t}", "'{ch}' okunduktan sonra her model '{nx}' harfine ne kadar emin?"),
+        "rnn_bwd_start": ("Geri yayılım başlıyor", "Çıktılardaki hata (p − hedef) geriye gönderiliyor. Şimdi sinyalin zamanda geriye nasıl aktığını izle."),
+        "rnn_bwd": ("Geri yayılım · t={t}", "∂L/∂h<sub>{t}</sub>: bu adımın çıktısından ve sonraki adımdan gelen hata sinyallerinin toplamı. Mor çubuk büyüklüğünü gösteriyor."),
+        "rnn_bwd_done": ("Gradyan başa ulaştı", "Çubukları karşılaştır: başa doğru küçülüyorsa sinyal sönüyor (kaybolan gradyan). LSTM ve GRU bu sinyali RNN'den daha iyi taşır."),
+        "lstm_bwd_start": ("Geri yayılım başlıyor", "Çıktılardaki hata (p − hedef) geriye gönderiliyor. Şimdi sinyalin zamanda geriye nasıl aktığını izle."),
+        "lstm_bwd": ("Geri yayılım · t={t}", "∂L/∂h<sub>{t}</sub>: bu adımın çıktısından ve sonraki adımdan gelen hata sinyallerinin toplamı. Mor çubuk büyüklüğünü gösteriyor."),
+        "lstm_bwd_done": ("Gradyan başa ulaştı", "Çubukları karşılaştır: başa doğru küçülüyorsa sinyal sönüyor (kaybolan gradyan). LSTM ve GRU bu sinyali RNN'den daha iyi taşır."),
+        "gru_bwd_start": ("Geri yayılım başlıyor", "Çıktılardaki hata (p − hedef) geriye gönderiliyor. Şimdi sinyalin zamanda geriye nasıl aktığını izle."),
+        "gru_bwd": ("Geri yayılım · t={t}", "∂L/∂h<sub>{t}</sub>: bu adımın çıktısından ve sonraki adımdan gelen hata sinyallerinin toplamı. Mor çubuk büyüklüğünü gösteriyor."),
+        "gru_bwd_done": ("Gradyan başa ulaştı", "Çubukları karşılaştır: başa doğru küçülüyorsa sinyal sönüyor (kaybolan gradyan). LSTM ve GRU bu sinyali RNN'den daha iyi taşır."),
     },
     "en": {
         "rnn_start": ("Start", "The network hasn't read anything yet. The memory h₋₁ is all zeros: it remembers nothing."),
@@ -235,17 +391,48 @@ PHASES = {
         "cnn_flatten": ("Flatten", "The two 3×3 maps are laid out as one 18-number list."),
         "cnn_dense": ("Dense layer", "Each of the 18 numbers casts a weighted vote for the three classes."),
         "cnn_softmax": ("Result", "Scores become probabilities. The longest bar is the network's decision."),
+        "attn_start": ("Start", "Every letter will be able to look at all earlier letters; memory isn't squeezed into one vector."),
+        "attn_embed": ("Embedding · t={t}", "The letter '{ch}' becomes its learned embedding and the position vector P[{t}] is added."),
+        "attn_qkv": ("Query, key, value", "Three vectors are made from x<sub>{t}</sub>: what it looks for (q), how it introduces itself (k), what it hands over (v)."),
+        "attn_scores": ("Scores", "q<sub>{t}</sub> is compared with every key from 0 to {t}; future letters are masked."),
+        "attn_softmax": ("Attention weights", "Softmax turns the scores into percentages; row {t} of the table fills in."),
+        "attn_mix": ("Weighted sum", "The value vectors are added in proportion to their attention: o<sub>{t}</sub>."),
+        "attn_output": ("Prediction", "o<sub>{t}</sub> + x<sub>{t}</sub> becomes letter probabilities. Target: '{nx}'."),
+        "attn_done": ("Done", "Each row of the table shows how one letter looks at the past."),
+        "cmp_start": ("Comparison", "The same word goes into four networks. Every row is one model."),
+        "cmp_step": ("Step t={t}", "After reading '{ch}', how sure is each model about '{nx}'?"),
+        "rnn_bwd_start": ("Backpropagation starts", "The error at the outputs (p − target) is sent backwards. Now watch the signal flow back in time."),
+        "rnn_bwd": ("Backpropagation · t={t}", "∂L/∂h<sub>{t}</sub>: the sum of the error signals from this step's output and from the next step. The violet bar shows its size."),
+        "rnn_bwd_done": ("The gradient reached the start", "Compare the bars: if they shrink towards the start the signal is fading (vanishing gradient). LSTM and GRU carry it better than an RNN."),
+        "lstm_bwd_start": ("Backpropagation starts", "The error at the outputs (p − target) is sent backwards. Now watch the signal flow back in time."),
+        "lstm_bwd": ("Backpropagation · t={t}", "∂L/∂h<sub>{t}</sub>: the sum of the error signals from this step's output and from the next step. The violet bar shows its size."),
+        "lstm_bwd_done": ("The gradient reached the start", "Compare the bars: if they shrink towards the start the signal is fading (vanishing gradient). LSTM and GRU carry it better than an RNN."),
+        "gru_bwd_start": ("Backpropagation starts", "The error at the outputs (p − target) is sent backwards. Now watch the signal flow back in time."),
+        "gru_bwd": ("Backpropagation · t={t}", "∂L/∂h<sub>{t}</sub>: the sum of the error signals from this step's output and from the next step. The violet bar shows its size."),
+        "gru_bwd_done": ("The gradient reached the start", "Compare the bars: if they shrink towards the start the signal is fading (vanishing gradient). LSTM and GRU carry it better than an RNN."),
     },
 }
 
 
 def ui(lang: str, key: str, **kw) -> str:
-    s = UI.get(lang, UI["en"]).get(key) or UI["en"].get(key, key)
-    return s.format(**kw) if kw else s
+    if lang in UI:
+        s = UI[lang].get(key)
+    else:
+        s = locale(lang).get("ui", {}).get(key)
+    if s is None:
+        s = UI["en"].get(key, key)
+    try:
+        return s.format(**kw) if kw else s
+    except (KeyError, IndexError):
+        return s
 
 
 def phase(lang: str, key: str, **kw) -> tuple[str, str]:
-    title, body = PHASES.get(lang, PHASES["en"]).get(key) or PHASES["en"][key]
+    if lang in PHASES:
+        pair = PHASES[lang].get(key)
+    else:
+        pair = locale(lang).get("phases", {}).get(key)
+    title, body = pair if pair else PHASES["en"][key]
     try:
         return title.format(**kw), body.format(**kw)
     except (KeyError, IndexError):

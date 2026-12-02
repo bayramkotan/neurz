@@ -200,7 +200,8 @@ class CNNView(Canvas):
         probs = self.val("p")
         logits = self.val("logits")
         labels = [ui(self.lang, "class_" + c) for c in data.CNN_CLASSES]
-        target = data.CNN_CLASSES.index(self.trace.meta["sample"])
+        sample = self.trace.meta["sample"]
+        target = data.CNN_CLASSES.index(sample) if sample in data.CNN_CLASSES else None
         guess = None if probs is None else int(np.argmax(probs))
         self.label(p, QRectF(r.x() + 14, r.y() + 8, 200, 18), "dense → softmax", 12, pal.muted, Qt.AlignmentFlag.AlignLeft,
                    mono=True)

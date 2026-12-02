@@ -81,6 +81,13 @@ def main():
         W = adam(lambda w: seq_loss(model, w), W, steps=45)
         print(model, "loss", round(float(seq_loss(model, W)), 4))
         out[model] = {k: np.round(v, 5).tolist() for k, v in W.items()}
+    # attention: trained with the autograd engine (neurz.core.nets), few steps so the
+    # attention weights stay soft enough to be interesting on screen
+    from neurz.core import nets
+    xs, ys = data.sequence()
+    W, hist = nets.train("attn", nets.init("attn", len(data.VOCAB), seed=3), xs, ys, steps=25)
+    print("attn loss", round(hist[-1], 4))
+    out["attn"] = {k: np.round(v, 5).tolist() for k, v in W.items()}
     X, Y = cnn_set()
     W = {"W_d": np.zeros((3, 18)), "b_d": np.zeros(3)}
     W = adam(lambda w: cnn_loss(w, X, Y), W, steps=300, lr=0.05)
@@ -88,7 +95,9 @@ def main():
     out["cnn"] = {k: np.round(v, 5).tolist() for k, v in W.items()}
     path = ROOT / "src" / "neurz" / "core" / "weights.json"
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print("wrote", path)
+    for copy in (ROOT / "js" / "weights.json", ROOT / "rust" / "weights.json"):
+        copy.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print("wrote", path, "and the js/ and rust/ copies")
 
 
 if __name__ == "__main__":
