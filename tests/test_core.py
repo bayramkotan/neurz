@@ -118,3 +118,10 @@ def test_view_concepts_exist():
 def test_ui_keys_match_between_languages():
     assert set(i18n.UI["tr"]) == set(i18n.UI["en"])
     assert set(i18n.PHASES["tr"]) == set(i18n.PHASES["en"])
+
+
+def test_app_icon_and_fonts_are_package_data():
+    from importlib import resources
+    assets = resources.files("neurz.assets")
+    assert assets.joinpath("icon.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert any(f.name.endswith(".ttf") for f in assets.joinpath("fonts").iterdir())

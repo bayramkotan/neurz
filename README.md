@@ -27,6 +27,16 @@ in detail or as a formula.
 - **Trained vs. random weights:** switch to an untrained network (any seed) and watch the predictions and the loss fall apart.
 - Turkish and English interface, Night and Paper themes, keyboard shortcuts, settings remembered between runs.
 
+## Download (portable, nothing to install)
+
+Every release on the [Releases page](https://github.com/bayramkotan/neurz/releases) carries ready-to-run builds:
+
+| System | File | How to start |
+|---|---|---|
+| Windows 10/11 | `neurz-<version>-windows-x64.exe` | double-click (SmartScreen: *More info → Run anyway*) |
+| Linux x86-64 | `neurz-<version>-linux-x86_64.AppImage` | `chmod +x neurz-*.AppImage && ./neurz-*.AppImage` |
+| macOS (Apple silicon) | `neurz-<version>-macos-arm64.zip` | unzip, then right-click `neurz.app` → *Open* (the app is not notarised) |
+
 ## Install
 
 The desktop app (Python, PyPI):
@@ -105,9 +115,13 @@ npm test        # JavaScript (js/)
 cargo test      # Rust (rust/)
 ```
 
-Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`: the tests of all three
-languages, then PyPI, npm and crates.io in one run (secrets: `PYPI_API_TOKEN`,
-`NPM_TOKEN`, `CARGO_REGISTRY_TOKEN`).
+Portable build for the machine you are on: `pip install pyinstaller pillow` and
+`python packaging/build.py` (result in `dist/`).
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml` as one run: the tests of all
+three languages, portable builds on Windows, Linux and macOS attached to a GitHub
+release, and publishing to PyPI, npm (Trusted Publishing, no token) and crates.io
+(secrets: `PYPI_API_TOKEN`, `CARGO_REGISTRY_TOKEN`).
 
 ## License
 

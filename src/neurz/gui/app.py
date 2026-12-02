@@ -6,7 +6,9 @@ import sys
 
 def run(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import Qt
-    from PySide6.QtGui import QGuiApplication
+    from importlib import resources
+
+    from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
     from PySide6.QtWidgets import QApplication
 
     from .main_window import MainWindow
@@ -19,6 +21,9 @@ def run(argv: list[str] | None = None) -> int:
     app.setStyle("Fusion")
     load_fonts()
     app.setFont(font(10, family=UI_FONT))
+    pm = QPixmap()
+    pm.loadFromData(resources.files("neurz.assets").joinpath("icon.png").read_bytes())
+    app.setWindowIcon(QIcon(pm))
     win = MainWindow()
     win.show()
     return app.exec()

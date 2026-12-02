@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neurz"
-version = "0.0.2"
+version = "0.0.3"
 description = "See RNN, LSTM, GRU and CNN work step by step: an educational neural network visualiser with play, pause, step and scrub."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,7 +38,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "neurz.core" = ["weights.json"]
-"neurz.assets" = ["fonts/*.ttf", "fonts/*.txt"]
+"neurz.assets" = ["icon.png", "fonts/*.ttf", "fonts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
