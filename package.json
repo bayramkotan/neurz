@@ -1,0 +1,18 @@
+{
+  "name": "neurz",
+  "version": "0.0.2",
+  "description": "See RNN, LSTM, GRU and CNN work step by step: the neurz runs recorded operation by operation with real numbers.",
+  "type": "module",
+  "main": "js/index.js",
+  "exports": "./js/index.js",
+  "bin": { "neurz": "js/cli.js" },
+  "files": ["js/index.js", "js/cli.js", "js/weights.json", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test js/test.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["neural network", "rnn", "lstm", "gru", "cnn", "education", "visualization", "deep learning"],
+  "author": "Bayram Kotan",
+  "license": "MIT",
+  "homepage": "https://github.com/bayramkotan/neurz",
+  "repository": { "type": "git", "url": "git+https://github.com/bayramkotan/neurz.git" },
+  "bugs": { "url": "https://github.com/bayramkotan/neurz/issues" }
+}

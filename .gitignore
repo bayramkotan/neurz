@@ -13,3 +13,7 @@ venv/
 # private working notes: kept locally and on Yandex.Disk only, never on GitHub
 neurz_Handoff.md
 NEURZ_TODO.md
+target/
+node_modules/
+*.tgz
+*.crate

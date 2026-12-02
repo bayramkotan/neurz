@@ -1,0 +1,115 @@
+name: release
+
+# Tag push (vX.Y.Z): the run is named after the tagged commit's title, e.g. "v0.0.2: ...".
+# Manual run: "vX.Y.Z: manual publish".
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('v{0}: manual publish', inputs.version) || '' }}"
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (without v), e.g. 0.0.2"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Qt runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Version matches the tag
+        run: |
+          V="${VERSION#v}"
+          grep -q "^version = \"$V\"" pyproject.toml
+          grep -q "__version__ = \"$V\"" src/neurz/__init__.py
+          grep -q "\"version\": \"$V\"" package.json
+          grep -q "^version = \"$V\"" Cargo.toml
+      - name: Python tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pip install -e .[dev]
+          pytest -q
+      - name: JavaScript tests
+        run: npm test
+      - name: Rust tests
+        run: cargo test --locked
+
+  pypi:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and upload to PyPI
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
+          twine upload --skip-existing dist/*
+
+  npm:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          V="${VERSION#v}"
+          if npm view "neurz@$V" version >/dev/null 2>&1; then
+            echo "neurz $V is already on npm"
+          else
+            npm publish --access public
+          fi
+
+  crates:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          V="${VERSION#v}"
+          if curl -sf -A "neurz-release" "https://crates.io/api/v1/crates/neurz/$V" >/dev/null; then
+            echo "neurz $V is already on crates.io"
+          else
+            cargo publish --locked
+          fi

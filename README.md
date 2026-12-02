@@ -29,12 +29,36 @@ in detail or as a formula.
 
 ## Install
 
+The desktop app (Python, PyPI):
+
 ```bash
 pip install neurz
 neurz        # or: nz
 ```
 
 Python 3.10+ with PySide6 and NumPy; runs on Windows, Linux and macOS.
+
+The same runs, step by step in the terminal or in your own code, without the window:
+
+```bash
+npm install -g neurz         # JavaScript (npm)
+neurz run lstm
+
+cargo install neurz          # Rust (crates.io)
+neurz run cnn --sample plus
+```
+
+```js
+import { run } from "neurz";
+const r = run("gru");        // r.steps: [{ phase, t, formula }], r.guesses, r.loss
+```
+
+```rust
+let r = neurz::run("lstm", "").unwrap();   // r.steps, r.guesses, r.loss
+```
+
+All three packages are called `neurz` and share the same trained weights;
+`neurz gui` in the npm and Rust versions opens the Python desktop app if it is installed.
 
 ## Command line
 
@@ -76,8 +100,14 @@ networks with plain finite-difference gradients, no deep-learning library needed
 git clone https://github.com/bayramkotan/neurz
 cd neurz
 pip install -e .[dev]
-pytest
+pytest          # Python
+npm test        # JavaScript (js/)
+cargo test      # Rust (rust/)
 ```
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`: the tests of all three
+languages, then PyPI, npm and crates.io in one run (secrets: `PYPI_API_TOKEN`,
+`NPM_TOKEN`, `CARGO_REGISTRY_TOKEN`).
 
 ## License
 
